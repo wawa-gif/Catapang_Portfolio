@@ -1,25 +1,28 @@
 import type { Config } from 'tailwindcss';
 
 export default {
-  darkMode: 'class',
+  darkMode: ['selector', '[data-theme="dark-hour"]'],
   content: ['./app/**/*.{js,ts,jsx,tsx,mdx}', './components/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       fontFamily: {
-        serif: ['var(--font-cormorant)', 'Georgia', 'serif'],
-        sans: ['var(--font-inter)', 'Arial', 'sans-serif'],
+        display: ['var(--font-display)', 'sans-serif'],
+        sans: ['var(--font-sans)', 'sans-serif'],
+        mono: ['var(--font-mono)', 'monospace'],
+      },
+      colors: {
+        'p3-bg': 'var(--p3-bg)',
+        'p3-surface': 'var(--p3-surface)',
+        'p3-surface-2': 'var(--p3-surface-2)',
+        'p3-primary': 'var(--p3-primary)',
+        'p3-accent': 'var(--p3-accent)',
+        'p3-ink': 'var(--p3-ink)',
+        'p3-muted': 'var(--p3-muted)',
+        'p3-border': 'var(--p3-border)',
       },
       boxShadow: {
-        soft: '0 20px 70px rgba(0,0,0,0.08)',
-      },
-      animation: {
-        'float-slow': 'float-slow 20s ease-in-out infinite',
-      },
-      keyframes: {
-        'float-slow': {
-          '0%, 100%': { transform: 'translate3d(0,0,0)' },
-          '50%': { transform: 'translate3d(0,-6px,0)' },
-        },
+        'p3-card': '8px 8px 0px var(--p3-shadow)',
+        'p3-ribbon': '4px 4px 0px var(--p3-shadow-accent)',
       },
     },
   },

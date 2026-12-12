@@ -2,8 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
+:root,
+[data-theme='velvet'] {
+  color-scheme: dark;
+  --p3-bg: #030b1e;
+  --p3-bg-mid: #06183d;
+  --p3-bg-deep: #0a2b6e;
+  --p3-surface: rgba(8, 28, 72, 0.78);
+  --p3-surface-2: rgba(12, 42, 104, 0.88);
+  --p3-primary: #1254ff;
+  --p3-accent: #33ecff;
+  --p3-ink: #f5faff;
+  --p3-muted: #9ec5f8;
+  --p3-border: rgba(51, 236, 255, 0.34);
+  --p3-shadow: rgba(0, 6, 24, 0.75);
+  --p3-shadow-accent: rgba(51, 236, 255, 0.45);
+  --p3-selection-bg: #33ecff;
+  --p3-selection-ink: #030b1e;
+}
+
+[data-theme='dark-hour'] {
+  color-scheme: dark;
+  --p3-bg: #030a06;
+  --p3-bg-mid: #071d11;
+  --p3-bg-deep: #0c331d;
+  --p3-surface: rgba(7, 29, 17, 0.82);
+  --p3-surface-2: rgba(12, 46, 27, 0.9);
+  --p3-primary: #1ee87a;
+  --p3-accent: #c6ff4d;
+  --p3-ink: #ecfff4;
+  --p3-muted: #8ec9a8;
+  --p3-border: rgba(198, 255, 77, 0.36);
+  --p3-shadow: rgba(0, 10, 4, 0.82);
+  --p3-shadow-accent: rgba(198, 255, 77, 0.45);
+  --p3-selection-bg: #c6ff4d;
+  --p3-selection-ink: #030a06;
 }
 
 html {
@@ -12,32 +45,59 @@ html {
 
 body {
   margin: 0;
-  background: #f8f8f6;
-  color: #121212;
-  font-family: var(--font-inter), Arial, sans-serif;
+  background-color: var(--p3-bg);
+  color: var(--p3-ink);
+  font-family: var(--font-sans), sans-serif;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::selection {
-  background: #1f3a5f;
-  color: white;
+  background: var(--p3-selection-bg);
+  color: var(--p3-selection-ink);
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .p3-clip-slant {
+    clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  }
+
+  .p3-clip-slant-both {
+    clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  }
+
+  .p3-clip-card {
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  }
+
+  .p3-text-shadow {
+    text-shadow: 3px 3px 0 var(--p3-primary), 6px 6px 0 rgba(0, 0, 0, 0.42);
+  }
+
+  .p3-text-shadow-accent {
+    text-shadow: 2px 2px 0 var(--p3-accent);
   }
 }
 
 @layer components {
-  .section-shell {
-    @apply px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-24;
+  .p3-section-shell {
+    @apply scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-24;
   }
 
-  .section-shell-compact {
-    @apply px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24;
+  .p3-panel {
+    background-color: var(--p3-surface);
+    border: 1px solid var(--p3-border);
+    box-shadow: 8px 8px 0 var(--p3-shadow);
+    backdrop-filter: blur(14px);
+    transition: background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
   }
+}
 
-  .section-shell-hero {
-    @apply px-4 pb-20 pt-28 sm:px-6 sm:pb-24 sm:pt-32 lg:px-8 lg:pb-28 lg:pt-36;
-  }
+.p3-dark-hour-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(198, 255, 77, 0.04) 0px,
+    rgba(198, 255, 77, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
 }

@@ -5,6 +5,9 @@
 :root,
 [data-theme='velvet'] {
   color-scheme: dark;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-sans: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
   --p3-bg: #030b1e;
   --p3-bg-mid: #06183d;
   --p3-bg-deep: #0a2b6e;

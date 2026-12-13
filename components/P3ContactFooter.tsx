@@ -20,28 +20,41 @@ export default function P3ContactFooter({ compact = false }: { compact?: boolean
   };
 
   return (
-    <section id="contact" className={compact ? 'relative py-2' : 'scroll-mt-24 px-4 pb-16 pt-10 sm:px-6 lg:px-10'}>
+    <section
+      id="contact"
+      className={compact ? 'relative py-2' : 'scroll-mt-24 px-4 pb-16 pt-10 sm:px-6 lg:px-10'}
+    >
       <div className="mx-auto w-full max-w-5xl">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="p3-panel p3-clip-card relative overflow-hidden border-r-4 border-t-4 border-r-[var(--p3-crimson)] border-t-[var(--p3-crimson)] p-6 sm:p-10"
-        >
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mb-7 border-b border-[var(--p3-border)] pb-4">
+          <span className="p3-clip-slant-both inline-block bg-[var(--p3-crimson)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white shadow-[3px_3px_0_var(--p3-black)]">
+            04 // SYSTEM TRANSMISSION
+          </span>
+          <h2 className="p3-outline-title mt-2.5 font-display text-4xl font-black italic uppercase tracking-tight text-white sm:text-5xl">
+            {portfolioIdentity.contactHeading}
+          </h2>
+        </div>
+
+        <div className="grid items-stretch gap-6 lg:grid-cols-[1.12fr_0.88fr]">
+          {/* Left: Primary Transmission Card */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="p3-panel p3-clip-card relative flex flex-col justify-between overflow-hidden border-r-4 border-t-4 border-r-[var(--p3-crimson)] border-t-[var(--p3-crimson)] p-6 sm:p-8"
+          >
             <div>
-              <span className="p3-clip-slant-both inline-block bg-[var(--p3-crimson)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white shadow-[3px_3px_0_var(--p3-black)]">
-                04 // SYSTEM TRANSMISSION
-              </span>
-              <h2 className="p3-outline-title mt-3 font-display text-4xl font-black italic uppercase tracking-tight text-white sm:text-5xl">
-                {portfolioIdentity.contactHeading}
-              </h2>
-              <p className="mt-2 font-mono text-xs tracking-wider text-p3-muted sm:text-sm">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.24em] text-p3-accent">
+                DIRECT LINK // EMAIL &amp; SOCIAL
+              </p>
+              <p className="mt-3 font-serif text-base leading-relaxed text-white/95 sm:text-lg">
+                Reach out for creative web development, front-end interfaces, or collaborative builds.
+              </p>
+              <p className="mt-3 inline-block border border-[var(--p3-border)] bg-black/45 px-3.5 py-1.5 font-mono text-xs tracking-wider text-p3-accent sm:text-sm">
                 {portfolioIdentity.email}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <div className="relative inline-block">
                 <span
                   aria-hidden="true"
@@ -75,25 +88,68 @@ export default function P3ContactFooter({ compact = false }: { compact?: boolean
                 <FiExternalLink size={14} />
               </a>
             </div>
-          </div>
 
-          <AnimatePresence>
-            {copied && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                className="p3-white-box mt-4 inline-block px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-widest"
-              >
-                ADDRESS RECORDED // {portfolioIdentity.email}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+            <AnimatePresence>
+              {copied && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  className="p3-white-box mt-4 inline-block px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-widest"
+                >
+                  ADDRESS RECORDED // {portfolioIdentity.email}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-[0.68rem] uppercase tracking-[0.26em] text-p3-muted/85">
-          <span>MEMENTO MORI // {portfolioIdentity.fullName}</span>
-          <span>{portfolioIdentity.location}</span>
+          {/* Right: Stark White Availability & Channels Card */}
+          <motion.aside
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="p3-white-box p3-clip-card flex flex-col justify-between border-r-4 border-t-4 border-r-[var(--p3-crimson)] border-t-[var(--p3-crimson)] p-6 sm:p-7"
+          >
+            <div>
+              <div className="flex items-center justify-between border-b-2 border-[var(--p3-black)] pb-3">
+                <p className="font-mono text-xs font-extrabold uppercase tracking-[0.24em] text-[var(--p3-crimson)]">
+                  CHANNELS // AVAILABILITY
+                </p>
+                <span className="bg-[var(--p3-black)] px-2 py-0.5 font-mono text-[0.65rem] font-bold text-white">
+                  ONLINE
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-4 text-sm">
+                <div>
+                  <span className="font-mono text-[0.65rem] font-extrabold uppercase tracking-widest opacity-70">
+                    AVAILABILITY
+                  </span>
+                  <p className="mt-0.5 font-serif font-semibold">
+                    {portfolioIdentity.availabilityPills[0]}
+                  </p>
+                </div>
+                <div>
+                  <span className="font-mono text-[0.65rem] font-extrabold uppercase tracking-widest opacity-70">
+                    CURRENT FOCUS
+                  </span>
+                  <p className="mt-0.5 font-serif font-semibold">
+                    {portfolioIdentity.availabilityPills[1]}
+                  </p>
+                </div>
+                <div>
+                  <span className="font-mono text-[0.65rem] font-extrabold uppercase tracking-widest opacity-70">
+                    LOCATION
+                  </span>
+                  <p className="mt-0.5 font-serif font-semibold">{portfolioIdentity.location}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t-2 border-[var(--p3-black)] pt-4 font-mono text-[0.68rem] font-bold uppercase tracking-[0.2em] opacity-80">
+              MEMENTO MORI // {portfolioIdentity.fullName}
+            </div>
+          </motion.aside>
         </div>
       </div>
     </section>

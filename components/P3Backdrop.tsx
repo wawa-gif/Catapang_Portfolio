@@ -11,19 +11,18 @@ import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
 import menuLeftArt from '@/public/p3-menu-left.png';
 
-const BUBBLES = [
-  { id: 1, left: '38%', size: 10, duration: 15, delay: 0 },
-  { id: 2, left: '52%', size: 16, duration: 19, delay: 2.2 },
-  { id: 3, left: '66%', size: 9, duration: 14, delay: 4.5 },
-  { id: 4, left: '78%', size: 14, duration: 21, delay: 1.3 },
-  { id: 5, left: '89%', size: 18, duration: 23, delay: 3.6 },
-];
-
-export default function P3Backdrop({ activeView }: { activeView: string }) {
+export default function P3Backdrop({
+  activeView,
+  focusedIndex = 1,
+}: {
+  activeView: string;
+  focusedIndex?: number;
+}) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [sweepKey, setSweepKey] = useState(0);
   const prevThemeRef = useRef<string | undefined>(undefined);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const pointerX = useMotionValue(0);
@@ -65,6 +64,119 @@ export default function P3Backdrop({ activeView }: { activeView: string }) {
   const isDarkHour = mounted && resolvedTheme === 'dark-hour';
   const isMenu = activeView === 'menu';
 
+  // Animated Sinusoidal Underwater Shader Canvas (inspired by Ultipuk background_pause_ui)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    let width = 0;
+    let height = 0;
+
+    const bubbles = Array.from({ length: 18 }, (_, i) => ({
+      x: ((i * 73 + 29) % 100) / 100,
+      y: ((i * 41 + 13) % 100) / 100,
+      r: 3 + (i % 5) * 2.6,
+      speed: 0.018 + (i % 4) * 0.008,
+      phase: i * 1.1,
+    }));
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = Math.max(320, Math.floor(window.innerWidth));
+      height = Math.max(320, Math.floor(window.innerHeight));
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const drawFrame = (timeSec: number) => {
+      ctx.clearRect(0, 0, width, height);
+
+      const waveColor1 = isDarkHour ? 'rgba(0, 255, 51, 0.08)' : 'rgba(44, 238, 255, 0.10)';
+      const waveColor2 = isDarkHour ? 'rgba(198, 255, 0, 0.06)' : 'rgba(138, 248, 255, 0.09)';
+      const rippleStroke = isDarkHour ? 'rgba(0, 255, 51, 0.22)' : 'rgba(138, 248, 255, 0.24)';
+
+      // Sinusoidal underwater light bands
+      for (let band = 0; band < 4; band++) {
+        ctx.beginPath();
+        const baseY = height * (0.22 + band * 0.19);
+        const amp = 18 + band * 5;
+        const freq = 0.0035 + band * 0.0008;
+        const speed = (band % 2 === 0 ? 1 : -1) * (0.65 + band * 0.2);
+
+        ctx.moveTo(0, height);
+        for (let x = 0; x <= width; x += 28) {
+          const y =
+            baseY +
+            Math.sin(x * freq + timeSec * speed + band) * amp +
+            Math.cos(x * freq * 0.6 - timeSec * 0.45) * (amp * 0.45);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fillStyle = band % 2 === 0 ? waveColor1 : waveColor2;
+        ctx.fill();
+      }
+
+      // Dual expanding caustic ripples in upper-right ocean ceiling
+      const rx = width * 0.78;
+      const ry = height * 0.12;
+      for (let rIdx = 0; rIdx < 3; rIdx++) {
+        const progress = ((timeSec * 0.24 + rIdx * 0.33) % 1 + 1) % 1;
+        const radiusX = 60 + progress * 340;
+        const radiusY = 24 + progress * 125;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, radiusX, radiusY, -0.14, 0, Math.PI * 2);
+        ctx.strokeStyle = rippleStroke;
+        ctx.globalAlpha = (1 - progress) * 0.75;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Drifting underwater bubbles
+      for (const b of bubbles) {
+        const yNorm = ((b.y - timeSec * b.speed) % 1 + 1) % 1;
+        const bx = b.x * width + Math.sin(timeSec * 1.4 + b.phase) * 14;
+        const by = yNorm * height;
+        ctx.beginPath();
+        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+        ctx.strokeStyle = isDarkHour ? 'rgba(140, 255, 158, 0.38)' : 'rgba(138, 248, 255, 0.42)';
+        ctx.fillStyle = isDarkHour ? 'rgba(0, 255, 51, 0.09)' : 'rgba(44, 238, 255, 0.10)';
+        ctx.lineWidth = 1.2;
+        ctx.fill();
+        ctx.stroke();
+      }
+    };
+
+    if (prefersReducedMotion) {
+      drawFrame(1.5);
+      return () => window.removeEventListener('resize', resize);
+    }
+
+    const startTime = performance.now();
+    const tick = (nowMs: number) => {
+      if (!document.hidden) {
+        drawFrame((nowMs - startTime) / 1000);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [isDarkHour, prefersReducedMotion]);
+
+  const indexLabel = String(focusedIndex).padStart(2, '0');
+
   return (
     <div
       aria-hidden="true"
@@ -79,7 +191,10 @@ export default function P3Backdrop({ activeView }: { activeView: string }) {
         }}
       />
 
-      {/* Faint Distant Shrine / Tartarus Arch Geometry (matching center background in screenshot) */}
+      {/* Animated Sinusoidal Underwater Shader Canvas */}
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+
+      {/* Faint Distant Shrine / Tartarus Arch Geometry */}
       <motion.div
         style={prefersReducedMotion ? undefined : { x: smoothX, y: smoothY }}
         className="absolute inset-0 opacity-20"
@@ -93,7 +208,6 @@ export default function P3Backdrop({ activeView }: { activeView: string }) {
             <circle cx="730" cy="400" r="145" strokeWidth="6" strokeOpacity="0.55" />
             <circle cx="730" cy="400" r="110" strokeWidth="3" strokeOpacity="0.4" />
           </g>
-          {/* Perspective floor grid */}
           <g stroke="var(--p3-accent)" strokeOpacity="0.16" strokeWidth="1.5">
             <line x1="350" y1="900" x2="620" y2="590" />
             <line x1="730" y1="900" x2="730" y2="590" />
@@ -129,12 +243,15 @@ export default function P3Backdrop({ activeView }: { activeView: string }) {
         </svg>
       </motion.div>
 
-      {/* Left Protagonist Cutout Layer (from uploaded P3R Pause Menu screenshot) */}
+      {/* Left Protagonist Cutout Layer: Plunge-In Fall -> Continuous Underwater Bobbing */}
       <motion.div
+        initial={prefersReducedMotion ? false : { y: -55, rotate: -2.5, opacity: 0.4 }}
         animate={
           prefersReducedMotion
             ? { opacity: isMenu ? 1 : 0.65 }
             : {
+                y: 0,
+                rotate: 0,
                 x: isMenu ? '0%' : '-12%',
                 scale: isMenu ? 1 : 0.96,
                 opacity: isMenu ? 1 : 0.62,
@@ -143,16 +260,35 @@ export default function P3Backdrop({ activeView }: { activeView: string }) {
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="absolute inset-y-0 left-0 flex items-stretch will-change-transform"
       >
-        <img
-          src={menuLeftArt.src}
-          alt=""
-          className="h-full w-auto max-w-[72vw] select-none object-contain object-left opacity-30 transition-[filter,opacity] duration-500 sm:max-w-[54vw] sm:opacity-70 md:opacity-100"
-          style={{
-            filter: isDarkHour
-              ? 'hue-rotate(-78deg) saturate(1.25) brightness(0.92) contrast(1.08)'
-              : 'none',
-          }}
-        />
+        <motion.div
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  y: [0, -11, 0, 7, 0],
+                  rotate: [-0.7, 0.85, -0.45, 0.55, -0.7],
+                }
+          }
+          transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut' }}
+          className="relative flex h-full items-stretch origin-top-left"
+        >
+          <img
+            src={menuLeftArt.src}
+            alt=""
+            className="h-full w-auto max-w-[72vw] select-none object-contain object-left opacity-30 transition-[filter,opacity] duration-500 sm:max-w-[54vw] sm:opacity-70 md:opacity-100"
+            style={{
+              filter: isDarkHour
+                ? 'hue-rotate(-78deg) saturate(1.25) brightness(0.92) contrast(1.08)'
+                : 'none',
+            }}
+          />
+          {/* Live Dynamic Menu Index Badge synced with focused menu option */}
+          {isMenu && (
+            <div className="absolute left-3 top-28 hidden rounded-sm bg-[var(--p3-black)]/85 px-2 py-0.5 font-mono text-xs font-black tracking-widest text-[var(--p3-accent)] sm:block">
+              #{indexLabel}
+            </div>
+          )}
+        </motion.div>
       </motion.div>
 
       {/* Subtle Darkening Scrim on Sub-Screens so Foreground Cards Stay Effortlessly Readable */}
@@ -166,31 +302,6 @@ export default function P3Backdrop({ activeView }: { activeView: string }) {
             : 'linear-gradient(90deg, rgba(4,21,138,0.18) 0%, rgba(4,21,138,0.62) 42%, rgba(4,21,138,0.52) 100%)',
         }}
       />
-
-      {/* Rising Water Bubbles */}
-      {!prefersReducedMotion &&
-        BUBBLES.map((bubble) => (
-          <motion.span
-            key={bubble.id}
-            className="absolute -bottom-10 rounded-full border border-[var(--p3-ice)]/50 bg-[var(--p3-accent)]/15"
-            style={{
-              left: bubble.left,
-              width: bubble.size,
-              height: bubble.size,
-            }}
-            animate={{
-              y: [0, -940],
-              x: [0, 12, -10, 0],
-              opacity: [0, 0.6, 0.35, 0],
-            }}
-            transition={{
-              duration: bubble.duration,
-              delay: bubble.delay,
-              repeat: Infinity,
-              ease: 'linear',
-            }}
-          />
-        ))}
 
       {/* Dark Hour Scanline & Vignette Overlay */}
       <div

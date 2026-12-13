@@ -197,7 +197,7 @@ export default function PersonaPath3D() {
       const eraFloat = (camZ / MAX_Z) * 4;
       const pal = samplePalette(eraFloat);
 
-      const vpX = width * 0.54 - yaw - bobX;
+      const vpX = width * 0.5 - yaw - bobX;
       const vpY = height * 0.46 - pitch + bobY;
       const focal = Math.min(width, height) * 0.72;
 

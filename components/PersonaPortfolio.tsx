@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useState } from 'react';
-import { EraId, PERSONA_ERAS } from '@/lib/portfolio-data';
+import { FiArrowUp } from 'react-icons/fi';
+import { EraId, PERSONA_ERAS, portfolioIdentity } from '@/lib/portfolio-data';
 import { playWalkChime } from '@/lib/ui-sfx';
 import Era1Hero from './Era1Hero';
 import Era2Projects from './Era2Projects';
@@ -10,9 +11,16 @@ import Era3About from './Era3About';
 import Era4Experience from './Era4Experience';
 import Era5Contact from './Era5Contact';
 import PersonaBackdrop from './PersonaBackdrop';
-import PersonaCommandMenu from './PersonaCommandMenu';
 import PersonaGameGuide from './PersonaGameGuide';
-import { PathProgressSpine, PathWaypointGate } from './PersonaPathRail';
+import { PathWaypointGate } from './PersonaPathRail';
+
+const TOP_PILL_STYLES: Record<EraId, string> = {
+  p1: 'border-2 border-[#9aa8d6] bg-[#0d0a1a]/90 text-[#f4f7ff] shadow-[3px_3px_0_#04030c]',
+  p2: 'p2-bevel border border-[#e6b84c]/75 bg-[#1a0710]/90 text-[#fff5e4] shadow-[3px_3px_0_#070208]',
+  p3: 'p3-clip-slant-both border border-[#2ceeff]/60 bg-[#04158a]/90 text-white shadow-[4px_4px_0_#040712]',
+  p4: 'border-[3px] border-[#0a0a0c] bg-[#ffe600]/95 text-[#0a0a0c] shadow-[4px_4px_0_#0a0a0c]',
+  p5: 'p5-jagged-btn border-2 border-white bg-[#08080a]/95 text-white shadow-[4px_4px_0_#e60012]',
+};
 
 export default function PersonaPortfolio() {
   const [activeEra, setActiveEra] = useState<EraId>('p1');
@@ -73,7 +81,7 @@ export default function PersonaPortfolio() {
     };
   }, []);
 
-  // Keyboard shortcuts: 1-5 jump along path, [ and ] step prev/next era
+  // Keyboard shortcuts: 1-5 walk along path, [ and ] step prev/next era
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -99,20 +107,38 @@ export default function PersonaPortfolio() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeEra, walkToEra]);
 
+  const currentMeta = PERSONA_ERAS.find((e) => e.id === activeEra) ?? PERSONA_ERAS[0];
+
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       <PersonaBackdrop activeEra={activeEra} />
 
-      <PersonaCommandMenu
-        activeEra={activeEra}
-        hoveredEra={hoveredEra}
-        onHoverEra={setHoveredEra}
-        onWalkToEra={walkToEra}
-        scrollPercent={scrollPercent}
-        sfxEnabled={sfxEnabled}
-      />
+      {/* Minimal Top-Left Era Pill + Return to On-Page Menu */}
+      <div className="fixed left-3 top-3 z-40 flex items-center gap-2 sm:left-5 sm:top-4">
+        <button
+          type="button"
+          onClick={() => walkToEra('p1')}
+          className={`flex items-center gap-2.5 px-3.5 py-1.5 backdrop-blur-md transition-all duration-500 hover:-translate-y-0.5 ${TOP_PILL_STYLES[activeEra]}`}
+        >
+          <span className="font-display text-base font-black italic tracking-wider">
+            {portfolioIdentity.monogram}
+          </span>
+          <span className="font-mono text-[0.65rem] font-bold uppercase tracking-widest opacity-90">
+            {currentMeta.gameLabel} · {currentMeta.locationName}
+          </span>
+        </button>
 
-      <PathProgressSpine activeEra={activeEra} onWalkToEra={walkToEra} />
+        {activeEra !== 'p1' && (
+          <button
+            type="button"
+            onClick={() => walkToEra('p1')}
+            className={`inline-flex items-center gap-1 px-3 py-1.5 font-mono text-[0.65rem] font-extrabold uppercase tracking-wider backdrop-blur-md transition-all hover:-translate-y-0.5 ${TOP_PILL_STYLES[activeEra]}`}
+          >
+            <FiArrowUp size={12} />
+            <span>MENU</span>
+          </button>
+        )}
+      </div>
 
       {/* Subtle Walking-Path Shimmer Pulse when traversing via menu/waypoints */}
       <AnimatePresence>
@@ -129,8 +155,15 @@ export default function PersonaPortfolio() {
         )}
       </AnimatePresence>
 
-      <main className="relative z-10 pb-28 lg:pl-60 xl:pl-72">
-        <Era1Hero />
+      {/* Full-Width Centered Layout Over the 3D Walkway */}
+      <main className="relative z-10 pb-28">
+        <Era1Hero
+          activeEra={activeEra}
+          hoveredEra={hoveredEra}
+          onHoverEra={setHoveredEra}
+          onWalkToEra={walkToEra}
+          sfxEnabled={sfxEnabled}
+        />
         <PathWaypointGate
           fromNumeral="I"
           targetEraId="p2"

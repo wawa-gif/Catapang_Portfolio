@@ -6,6 +6,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { P3_BASE_PATH } from '@/lib/p3-sfx';
 
+const VELVET_TOP = new THREE.Color('#0c3ef2');
+const VELVET_BOTTOM = new THREE.Color('#04158a');
+const DARK_HOUR_TOP = new THREE.Color('#032614');
+const DARK_HOUR_BOTTOM = new THREE.Color('#02120a');
+
 export default function P3Makoto3D({
   activeView,
   isDarkHour,
@@ -15,12 +20,30 @@ export default function P3Makoto3D({
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeViewRef = useRef(activeView);
+  const uniformsRef = useRef<{
+    uResolution: { value: THREE.Vector2 };
+    uBgTop: { value: THREE.Color };
+    uBgBottom: { value: THREE.Color };
+    uDarkHour: { value: number };
+  }>({
+    uResolution: { value: new THREE.Vector2(1280, 800) },
+    uBgTop: { value: VELVET_TOP.clone() },
+    uBgBottom: { value: VELVET_BOTTOM.clone() },
+    uDarkHour: { value: 0 },
+  });
   const prefersReducedMotion = useReducedMotion();
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     activeViewRef.current = activeView;
   }, [activeView]);
+
+  useEffect(() => {
+    const uniforms = uniformsRef.current;
+    uniforms.uDarkHour.value = isDarkHour ? 1 : 0;
+    uniforms.uBgTop.value.copy(isDarkHour ? DARK_HOUR_TOP : VELVET_TOP);
+    uniforms.uBgBottom.value.copy(isDarkHour ? DARK_HOUR_BOTTOM : VELVET_BOTTOM);
+  }, [isDarkHour]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -55,11 +78,14 @@ export default function P3Makoto3D({
     );
     camera.position.set(0, 0, 0.71);
 
+    const drawingBufferSize = new THREE.Vector2();
     const updateSize = () => {
       if (!renderer || !container) return;
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
       renderer.setSize(w, h, false);
+      renderer.getDrawingBufferSize(drawingBufferSize);
+      uniformsRef.current.uResolution.value.copy(drawingBufferSize);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     };
@@ -75,8 +101,9 @@ export default function P3Makoto3D({
     let uiMaterial: THREE.MeshBasicMaterial | null = null;
     let uiTexture: THREE.Texture | null = null;
 
-    const basePosition = new THREE.Vector3(-0.1, 0, -0.02);
-    const baseRotationY = 0.2618; // +15 deg from main_menu_pause_ui.tscn
+    // Pulled back slightly and shifted right of the far-left MAIN bar so face/hair never overlap text
+    const basePosition = new THREE.Vector3(-0.02, 0.03, -0.09);
+    const baseRotationY = 0.22;
     let targetMouseX = 0;
     let targetMouseY = 0;
     let curOffsetX = 0;
@@ -84,8 +111,8 @@ export default function P3Makoto3D({
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || prefersReducedMotion) return;
-      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.025;
-      targetMouseY = (e.clientY / window.innerHeight - 0.5) * -0.018;
+      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.02;
+      targetMouseY = (e.clientY / window.innerHeight - 0.5) * -0.015;
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
@@ -97,12 +124,18 @@ export default function P3Makoto3D({
     uiMaterial = new THREE.MeshBasicMaterial({
       map: uiTexture,
       transparent: true,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
       depthWrite: true,
+      alphaTest: 0.02,
     });
 
-    // Port of Ultipuk's character_mask.gdshader Fresnel edge transparency
+    // Smooth ocean-matched Fresnel blend + stray cuff clip + clean Dark Hour tint
     uiMaterial.onBeforeCompile = (shader) => {
+      shader.uniforms.uResolution = uniformsRef.current.uResolution;
+      shader.uniforms.uBgTop = uniformsRef.current.uBgTop;
+      shader.uniforms.uBgBottom = uniformsRef.current.uBgBottom;
+      shader.uniforms.uDarkHour = uniformsRef.current.uDarkHour;
+
       shader.vertexShader = `varying vec3 vP3Normal;\nvarying vec3 vP3ViewPos;\n${shader.vertexShader}`.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
@@ -114,14 +147,26 @@ export default function P3Makoto3D({
         vP3ViewPos = mvPosition.xyz;`
       );
 
-      shader.fragmentShader = `varying vec3 vP3Normal;\nvarying vec3 vP3ViewPos;\n${shader.fragmentShader}`.replace(
+      shader.fragmentShader = `uniform vec2 uResolution;\nuniform vec3 uBgTop;\nuniform vec3 uBgBottom;\nuniform float uDarkHour;\nvarying vec3 vP3Normal;\nvarying vec3 vP3ViewPos;\n${shader.fragmentShader}`.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-        float p3Fresnel = pow(1.0 - clamp(dot(normalize(vP3Normal), normalize(-vP3ViewPos)), 0.0, 1.0), 3.0);
-        diffuseColor.a *= (1.0 - diffuseColor.b * p3Fresnel);`
+        vec2 screenUv = gl_FragCoord.xy / max(uResolution, vec2(1.0));
+        vec3 oceanColor = mix(uBgBottom, uBgTop, clamp(screenUv.y, 0.0, 1.0));
+        float p3Fresnel = pow(1.0 - clamp(dot(normalize(vP3Normal), normalize(-vP3ViewPos)), 0.0, 1.0), 2.6);
+        float mixVal = diffuseColor.a * (1.0 - diffuseColor.b * p3Fresnel);
+
+        vec3 tintedRgb = mix(
+          diffuseColor.rgb,
+          vec3(diffuseColor.r * 0.78, min(1.0, diffuseColor.g * 1.06), diffuseColor.b * 0.78),
+          uDarkHour * 0.45
+        );
+        diffuseColor.rgb = mix(oceanColor, tintedRgb, smoothstep(0.06, 0.78, mixVal));
+
+        float cuffMask = 1.0 - smoothstep(0.36, 0.42, screenUv.x) * smoothstep(0.68, 0.76, screenUv.y);
+        diffuseColor.a = smoothstep(0.04, 0.35, mixVal) * cuffMask;`
       );
     };
-    uiMaterial.customProgramCacheKey = () => 'p3-character-mask-fresnel';
+    uiMaterial.customProgramCacheKey = () => 'p3-character-mask-fresnel-v2';
 
     const loader = new GLTFLoader();
     loader.load(
@@ -131,7 +176,11 @@ export default function P3Makoto3D({
 
         scene.add(gltf.scene);
 
-        if (gltf.cameras && gltf.cameras.length > 0 && gltf.cameras[0] instanceof THREE.PerspectiveCamera) {
+        if (
+          gltf.cameras &&
+          gltf.cameras.length > 0 &&
+          gltf.cameras[0] instanceof THREE.PerspectiveCamera
+        ) {
           camera = gltf.cameras[0];
           updateSize();
         }
@@ -203,7 +252,7 @@ export default function P3Makoto3D({
 
       if (makotoRoot) {
         const isMenu = activeViewRef.current === 'menu';
-        const viewShiftX = isMenu ? 0 : -0.14;
+        const viewShiftX = isMenu ? 0 : -0.1;
         curOffsetX += (viewShiftX + targetMouseX - curOffsetX) * 0.08;
         curOffsetY += (targetMouseY - curOffsetY) * 0.08;
         makotoRoot.position.x = basePosition.x + curOffsetX;
@@ -242,14 +291,9 @@ export default function P3Makoto3D({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-500 ${
-        isMenu ? 'opacity-40 sm:opacity-85 md:opacity-100' : 'opacity-25 sm:opacity-55 md:opacity-70'
+      className={`pointer-events-none fixed inset-0 z-10 transition-opacity duration-500 ${
+        isMenu ? 'opacity-40 sm:opacity-85 md:opacity-100' : 'opacity-20 sm:opacity-45 md:opacity-55'
       }`}
-      style={{
-        filter: isDarkHour
-          ? 'hue-rotate(-78deg) saturate(1.25) brightness(0.92) contrast(1.08)'
-          : 'none',
-      }}
     />
   );
 }

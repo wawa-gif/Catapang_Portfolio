@@ -67,7 +67,7 @@ export default function P3Backdrop({
   const isDarkHour = mounted && resolvedTheme === 'dark-hour';
   const isMenu = activeView === 'menu';
 
-  // Animated Sinusoidal Underwater Shader Canvas (Ultipuk background_pause_ui)
+  // Feathered gradient underwater light ribbons + caustics (no hard horizontal seams)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -101,54 +101,69 @@ export default function P3Backdrop({
     const drawFrame = (timeSec: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      const waveColor1 = isDarkHour ? 'rgba(0, 255, 51, 0.08)' : 'rgba(44, 238, 255, 0.10)';
-      const waveColor2 = isDarkHour ? 'rgba(198, 255, 0, 0.06)' : 'rgba(138, 248, 255, 0.09)';
-      const rippleStroke = isDarkHour ? 'rgba(0, 255, 51, 0.22)' : 'rgba(138, 248, 255, 0.24)';
+      const peak1 = isDarkHour ? 'rgba(0, 255, 51, 0.11)' : 'rgba(44, 238, 255, 0.13)';
+      const peak2 = isDarkHour ? 'rgba(198, 255, 0, 0.08)' : 'rgba(138, 248, 255, 0.10)';
+      const rippleStroke = isDarkHour ? 'rgba(0, 255, 51, 0.22)' : 'rgba(138, 248, 255, 0.22)';
 
+      // Soft feathered sinusoidal water ribbons (fade to transparent at top & bottom)
       for (let band = 0; band < 4; band++) {
-        ctx.beginPath();
-        const baseY = height * (0.22 + band * 0.19);
-        const amp = 18 + band * 5;
-        const freq = 0.0035 + band * 0.0008;
-        const speed = (band % 2 === 0 ? 1 : -1) * (0.65 + band * 0.2);
+        const centerY = height * (0.24 + band * 0.18);
+        const ribbonHalf = height * 0.14;
+        const amp = 16 + band * 4;
+        const freq = 0.0032 + band * 0.0007;
+        const speed = (band % 2 === 0 ? 1 : -1) * (0.55 + band * 0.18);
 
-        ctx.moveTo(0, height);
+        const grad = ctx.createLinearGradient(0, centerY - ribbonHalf, 0, centerY + ribbonHalf);
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        grad.addColorStop(0.45, band % 2 === 0 ? peak1 : peak2);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.beginPath();
         for (let x = 0; x <= width; x += 28) {
-          const y =
-            baseY +
-            Math.sin(x * freq + timeSec * speed + band) * amp +
-            Math.cos(x * freq * 0.6 - timeSec * 0.45) * (amp * 0.45);
-          ctx.lineTo(x, y);
+          const yTop =
+            centerY -
+            ribbonHalf +
+            Math.sin(x * freq + timeSec * speed + band) * amp;
+          if (x === 0) ctx.moveTo(x, yTop);
+          else ctx.lineTo(x, yTop);
         }
-        ctx.lineTo(width, height);
+        for (let x = width; x >= 0; x -= 28) {
+          const yBot =
+            centerY +
+            ribbonHalf +
+            Math.cos(x * freq * 0.7 - timeSec * 0.4 + band) * amp;
+          ctx.lineTo(x, yBot);
+        }
         ctx.closePath();
-        ctx.fillStyle = band % 2 === 0 ? waveColor1 : waveColor2;
+        ctx.fillStyle = grad;
         ctx.fill();
       }
 
+      // Expanding caustic ripples in upper-right ocean ceiling
       const rx = width * 0.78;
       const ry = height * 0.12;
       for (let rIdx = 0; rIdx < 3; rIdx++) {
-        const progress = ((timeSec * 0.24 + rIdx * 0.33) % 1 + 1) % 1;
+        const progress = ((timeSec * 0.22 + rIdx * 0.33) % 1 + 1) % 1;
         const radiusX = 60 + progress * 340;
         const radiusY = 24 + progress * 125;
         ctx.beginPath();
         ctx.ellipse(rx, ry, radiusX, radiusY, -0.14, 0, Math.PI * 2);
         ctx.strokeStyle = rippleStroke;
-        ctx.globalAlpha = (1 - progress) * 0.75;
-        ctx.lineWidth = 2;
+        ctx.globalAlpha = (1 - progress) * 0.65;
+        ctx.lineWidth = 1.8;
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
 
+      // Drifting underwater bubbles
       for (const b of bubbles) {
         const yNorm = ((b.y - timeSec * b.speed) % 1 + 1) % 1;
         const bx = b.x * width + Math.sin(timeSec * 1.4 + b.phase) * 14;
         const by = yNorm * height;
         ctx.beginPath();
         ctx.arc(bx, by, b.r, 0, Math.PI * 2);
-        ctx.strokeStyle = isDarkHour ? 'rgba(140, 255, 158, 0.38)' : 'rgba(138, 248, 255, 0.42)';
-        ctx.fillStyle = isDarkHour ? 'rgba(0, 255, 51, 0.09)' : 'rgba(44, 238, 255, 0.10)';
+        ctx.strokeStyle = isDarkHour ? 'rgba(140, 255, 158, 0.34)' : 'rgba(138, 248, 255, 0.38)';
+        ctx.fillStyle = isDarkHour ? 'rgba(0, 255, 51, 0.08)' : 'rgba(44, 238, 255, 0.09)';
         ctx.lineWidth = 1.2;
         ctx.fill();
         ctx.stroke();
@@ -191,14 +206,14 @@ export default function P3Backdrop({
         }}
       />
 
-      {/* Animated Sinusoidal Underwater Shader Canvas */}
+      {/* Animated Feathered Sinusoidal Underwater Canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
-      {/* Real Ultipuk Caustic Masks (caustic_1_mask.png + caustic_2_mask.png) */}
+      {/* Real Ultipuk Caustic Masks */}
       <motion.img
         src={`${P3_BASE_PATH}/p3/textures/caustic_1_mask.png`}
         alt=""
-        animate={prefersReducedMotion ? undefined : { y: [0, -10, 0], opacity: [0.22, 0.34, 0.22] }}
+        animate={prefersReducedMotion ? undefined : { y: [0, -10, 0], opacity: [0.18, 0.28, 0.18] }}
         transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute inset-0 h-full w-full select-none object-cover mix-blend-screen"
         style={{
@@ -219,7 +234,7 @@ export default function P3Backdrop({
       {/* Faint Distant Shrine / Tartarus Arch Geometry */}
       <motion.div
         style={prefersReducedMotion ? undefined : { x: smoothX, y: smoothY }}
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 opacity-[0.11]"
       >
         <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
           <g fill="none" stroke="var(--p3-bg-deep)" strokeWidth="14">
@@ -239,32 +254,32 @@ export default function P3Backdrop({
         </svg>
       </motion.div>
 
-      {/* Stark-White Left Edge Cutout Strip with Live 01..07 / MAIN Typography (Ultipuk main_menu_pause_ui.tscn) */}
+      {/* Seamless Wide Left White Backdrop Plane Behind Makoto + Cropped 01..07 / MAIN Typography */}
       <motion.div
         animate={
           prefersReducedMotion
             ? undefined
             : {
-                x: isMenu ? '0%' : '-22%',
-                opacity: isMenu ? 1 : 0.72,
+                x: isMenu ? '0%' : '-28%',
+                opacity: isMenu ? 1 : 0.65,
               }
         }
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-y-0 left-0 hidden w-48 overflow-hidden sm:block lg:w-64"
+        className="fixed inset-y-0 left-0 z-0 hidden w-[34vw] min-w-[200px] max-w-[440px] overflow-hidden sm:block"
       >
         <div
-          className="absolute inset-y-0 left-0 w-full bg-[var(--p3-white)]"
-          style={{ clipPath: 'polygon(0 0, 100% 0, 56% 100%, 0 100%)' }}
+          className="absolute inset-0 bg-[var(--p3-white)]"
+          style={{ clipPath: 'polygon(0 0, 100% 0, 68% 58%, 48% 100%, 0 100%)' }}
         />
         <div className="relative z-10 flex h-full flex-col justify-between py-6 pl-2">
           <span
-            className="select-none font-display text-[6.5rem] font-black italic leading-none tracking-tighter text-neutral-500/80 lg:text-[8rem]"
+            className="select-none font-display text-[5.5rem] font-black italic leading-none tracking-tighter text-neutral-500/75 lg:text-[7.5rem]"
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
             {indexLabel}
           </span>
           <span
-            className="select-none font-display text-[7.5rem] font-black italic uppercase leading-none tracking-tighter text-[var(--p3-black)] lg:text-[9.5rem]"
+            className="select-none font-display text-[5.5rem] font-black italic uppercase leading-none tracking-tighter text-[var(--p3-black)] lg:text-[7.5rem]"
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
             MAIN
@@ -272,12 +287,12 @@ export default function P3Backdrop({
         </div>
       </motion.div>
 
-      {/* Live 3D Animated Makoto GLTF Model (UI_MAIN_fall -> UI_MAIN_swing-loop) */}
+      {/* Live 3D Animated Makoto GLTF Model (z-10 cleanly above white plane, below UI z-20) */}
       <P3Makoto3D activeView={activeView} isDarkHour={isDarkHour} />
 
       {/* Subtle Darkening Scrim on Sub-Screens so Foreground Cards Stay Effortlessly Readable */}
       <div
-        className={`absolute inset-0 transition-opacity duration-500 ${
+        className={`absolute inset-0 z-10 transition-opacity duration-500 ${
           isMenu ? 'opacity-0' : 'opacity-100'
         }`}
         style={{
@@ -289,12 +304,12 @@ export default function P3Backdrop({
 
       {/* Dark Hour Scanline & Vignette Overlay */}
       <div
-        className={`p3-dark-hour-scanlines absolute inset-0 transition-opacity duration-500 ${
+        className={`p3-dark-hour-scanlines absolute inset-0 z-10 transition-opacity duration-500 ${
           isDarkHour ? 'opacity-100' : 'opacity-0'
         }`}
       />
       <div
-        className={`absolute inset-0 transition-opacity duration-500 ${
+        className={`absolute inset-0 z-10 transition-opacity duration-500 ${
           isDarkHour ? 'opacity-100' : 'opacity-0'
         }`}
         style={{
@@ -312,7 +327,7 @@ export default function P3Backdrop({
             animate={{ x: '130%', opacity: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-0 left-0 w-1/2 -skew-x-12"
+            className="absolute inset-y-0 left-0 z-10 w-1/2 -skew-x-12"
             style={{
               background: 'linear-gradient(90deg, transparent, var(--p3-white), transparent)',
             }}

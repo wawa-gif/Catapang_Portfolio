@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { EraId } from '@/lib/portfolio-data';
+import PersonaSilhouettes from './PersonaSilhouettes';
 
 const P3_BUBBLES = [
   { id: 1, left: '14%', size: 10, duration: 14, delay: 0 },
@@ -148,6 +149,9 @@ export default function PersonaBackdrop({ activeEra }: { activeEra: EraId }) {
           <polygon points="740,-20 795,-20 620,920 575,920" fill="#08080a" fillOpacity="0.28" />
         </svg>
       </div>
+
+      {/* 5-Era Main Character Graphic Silhouettes */}
+      <PersonaSilhouettes activeEra={activeEra} />
     </div>
   );
 }

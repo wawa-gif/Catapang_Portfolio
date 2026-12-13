@@ -22,8 +22,9 @@ const pathDDX = (z: number) =>
 const pathY = (z: number) => Math.sin(z * 0.011 + 0.4) * 12;
 const pathDY = (z: number) => Math.cos(z * 0.011 + 0.4) * (12 * 0.011);
 
-const MILESTONE_GATES = PERSONA_ERAS.map((era, idx) => ({
-  z: idx * 120 + 22,
+const MILESTONE_CROSSWALKS = PERSONA_ERAS.map((era, idx) => ({
+  z: idx * 120 + 24,
+  isScramble: era.id === 'p5',
   dayHex: era.dayAccentHex,
   darkHex: era.darkAccentHex,
 }));
@@ -37,11 +38,30 @@ interface RGB {
 interface WorldPalette {
   skyTop: RGB;
   skyBottom: RGB;
-  floor: RGB;
+  road: RGB;
+  sidewalk: RGB;
+  building: RGB;
+  buildingSide: RGB;
+  windowLit: RGB;
   rail: RGB;
   accent: RGB;
-  frame: RGB;
   particle: RGB;
+}
+
+interface CityBlock {
+  z: number;
+  side: -1 | 1;
+  setback: number;
+  width: number;
+  depth: number;
+  height: number;
+  cityFloat: number;
+  winCols: number;
+  winRows: number;
+  litMask: number;
+  hasLandmarkProp: boolean;
+  hasOverheadSpan: boolean;
+  signVariant: number;
 }
 
 function hexToRgb(hex: string): RGB {
@@ -65,108 +85,140 @@ function rgba(c: RGB, alpha: number): string {
   return `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha.toFixed(3)})`;
 }
 
+// 5 Iconic Persona Cities — Daylight Mode
 const LIGHT_PALETTES: WorldPalette[] = [
-  // P1 Real World — Cool Daylight Slate & Emerald-Teal
+  // P1 Mikage-cho — Cool Daylight Concrete & SEBEC Emerald-Teal
   {
-    skyTop: hexToRgb('#dce6f5'),
-    skyBottom: hexToRgb('#edf2fc'),
-    floor: hexToRgb('#cfd9eb'),
+    skyTop: hexToRgb('#d7e3f4'),
+    skyBottom: hexToRgb('#edf2fb'),
+    road: hexToRgb('#475569'),
+    sidewalk: hexToRgb('#cbd5e1'),
+    building: hexToRgb('#94a3b8'),
+    buildingSide: hexToRgb('#64748b'),
+    windowLit: hexToRgb('#0d9488'),
     rail: hexToRgb('#0d9488'),
-    accent: hexToRgb('#3b4b7a'),
-    frame: hexToRgb('#1e293b'),
+    accent: hexToRgb('#1e293b'),
     particle: hexToRgb('#0d9488'),
   },
-  // P2 Sumaru Day — Warm Parchment, Burgundy & Antique Gold
+  // P2 Sumaru City — Warm Sandstone Avenues, Burgundy & Antique Gold
   {
-    skyTop: hexToRgb('#f8f1e1'),
-    skyBottom: hexToRgb('#f1e4c9'),
-    floor: hexToRgb('#e3cfa8'),
+    skyTop: hexToRgb('#f7efd9'),
+    skyBottom: hexToRgb('#f2e3c4'),
+    road: hexToRgb('#4b3832'),
+    sidewalk: hexToRgb('#dec8a2'),
+    building: hexToRgb('#c8aa7e'),
+    buildingSide: hexToRgb('#8a6044'),
+    windowLit: hexToRgb('#9f1239'),
     rail: hexToRgb('#b45309'),
-    accent: hexToRgb('#9f1239'),
-    frame: hexToRgb('#4a1427'),
+    accent: hexToRgb('#4a1427'),
     particle: hexToRgb('#b45309'),
   },
-  // P3 After School — Radiant Cobalt & Crisp White
+  // P3 Tatsumi Port Island — Crisp Waterfront Cobalt Sky & White Steel Towers
   {
     skyTop: hexToRgb('#1d4ed8'),
-    skyBottom: hexToRgb('#0a24a8'),
-    floor: hexToRgb('#092399'),
+    skyBottom: hexToRgb('#3b82f6'),
+    road: hexToRgb('#1e293b'),
+    sidewalk: hexToRgb('#93c5fd'),
+    building: hexToRgb('#1e40af'),
+    buildingSide: hexToRgb('#172554'),
+    windowLit: hexToRgb('#38e8ff'),
     rail: hexToRgb('#38e8ff'),
-    accent: hexToRgb('#bae6fd'),
-    frame: hexToRgb('#ffffff'),
+    accent: hexToRgb('#e0f2fe'),
     particle: hexToRgb('#bae6fd'),
   },
-  // P4 Sunny Day — Canary Yellow & Ink Black
+  // P4 Inaba Shopping District — Sunny Rural Yellow, Asphalt & Black Ink
   {
-    skyTop: hexToRgb('#f0c400'),
+    skyTop: hexToRgb('#f5c900'),
     skyBottom: hexToRgb('#ffe600'),
-    floor: hexToRgb('#e2b400'),
+    road: hexToRgb('#3f3f46'),
+    sidewalk: hexToRgb('#fde047'),
+    building: hexToRgb('#fef9c3'),
+    buildingSide: hexToRgb('#ca8a04'),
+    windowLit: hexToRgb('#d97706'),
     rail: hexToRgb('#0a0a0c'),
-    accent: hexToRgb('#ffffff'),
-    frame: hexToRgb('#0a0a0c'),
+    accent: hexToRgb('#0a0a0c'),
     particle: hexToRgb('#0a0a0c'),
   },
-  // P5 Shibuya Day — High-Contrast Editorial Off-White & Crimson
+  // P5 Shibuya Day — Editorial Off-White Tokyo Concrete & Crimson Graphics
   {
-    skyTop: hexToRgb('#eae4da'),
-    skyBottom: hexToRgb('#f7f4ed'),
-    floor: hexToRgb('#dcd5ca'),
+    skyTop: hexToRgb('#e6dfd3'),
+    skyBottom: hexToRgb('#f6f3ec'),
+    road: hexToRgb('#27272a'),
+    sidewalk: hexToRgb('#d6cfc4'),
+    building: hexToRgb('#a8a29e'),
+    buildingSide: hexToRgb('#57534e'),
+    windowLit: hexToRgb('#e60012'),
     rail: hexToRgb('#e60012'),
     accent: hexToRgb('#111116'),
-    frame: hexToRgb('#141418'),
     particle: hexToRgb('#e60012'),
   },
 ];
 
+// 5 Iconic Persona Cities — Dark Mode (Otherworld)
 const DARK_PALETTES: WorldPalette[] = [
-  // P1 Alternate Realm — Cyber-Occult Obsidian & Phosphor Teal
+  // P1 Alternate Mikage-cho — Cyber-Occult Night & Phosphor Teal Windows
   {
-    skyTop: hexToRgb('#0b0818'),
-    skyBottom: hexToRgb('#171230'),
-    floor: hexToRgb('#100c24'),
+    skyTop: hexToRgb('#090714'),
+    skyBottom: hexToRgb('#16102e'),
+    road: hexToRgb('#120e24'),
+    sidewalk: hexToRgb('#1f1a38'),
+    building: hexToRgb('#15112c'),
+    buildingSide: hexToRgb('#0c091a'),
+    windowLit: hexToRgb('#38f2c8'),
     rail: hexToRgb('#38f2c8'),
     accent: hexToRgb('#9aa8d6'),
-    frame: hexToRgb('#38f2c8'),
     particle: hexToRgb('#38f2c8'),
   },
-  // P2 Velvet Abyss — Burgundy Noir, Crimson & Gold
+  // P2 Velvet Sumaru Night — Obsidian Plum Towers, Crimson Neon & Gold
   {
-    skyTop: hexToRgb('#140610'),
-    skyBottom: hexToRgb('#240c1d'),
-    floor: hexToRgb('#1a0816'),
+    skyTop: hexToRgb('#130510'),
+    skyBottom: hexToRgb('#240a1d'),
+    road: hexToRgb('#180715'),
+    sidewalk: hexToRgb('#2b0f24'),
+    building: hexToRgb('#22091c'),
+    buildingSide: hexToRgb('#120410'),
+    windowLit: hexToRgb('#ffd25a'),
     rail: hexToRgb('#e6b84c'),
     accent: hexToRgb('#c41e3a'),
-    frame: hexToRgb('#e6b84c'),
     particle: hexToRgb('#ffd25a'),
   },
-  // P3 Dark Hour (00:00) — Eerie Midnight Emerald & Cold Cyan
+  // P3 Tatsumi Port Island (Dark Hour 00:00) — Midnight Emerald Towers & Cyan Neon
   {
-    skyTop: hexToRgb('#020a08'),
-    skyBottom: hexToRgb('#041a13'),
-    floor: hexToRgb('#02120d'),
+    skyTop: hexToRgb('#020a07'),
+    skyBottom: hexToRgb('#041c14'),
+    road: hexToRgb('#03120d'),
+    sidewalk: hexToRgb('#06241a'),
+    building: hexToRgb('#051b13'),
+    buildingSide: hexToRgb('#020d09'),
+    windowLit: hexToRgb('#18f2a2'),
     rail: hexToRgb('#18f2a2'),
     accent: hexToRgb('#2ceeff'),
-    frame: hexToRgb('#18f2a2'),
     particle: hexToRgb('#6efcd0'),
   },
-  // P4 Midnight TV — Foggy Pitch-Navy Static & Glowing Yellow
+  // P4 Midnight TV Inaba — Rainy Black Static Street & Glowing Yellow Shop Windows
   {
-    skyTop: hexToRgb('#07090f'),
-    skyBottom: hexToRgb('#0e131e'),
-    floor: hexToRgb('#080b12'),
+    skyTop: hexToRgb('#06080e'),
+    skyBottom: hexToRgb('#0f1522'),
+    road: hexToRgb('#080b12'),
+    sidewalk: hexToRgb('#131926'),
+    building: hexToRgb('#111622'),
+    buildingSide: hexToRgb('#090c14'),
+    windowLit: hexToRgb('#ffe600'),
     rail: hexToRgb('#ffe600'),
     accent: hexToRgb('#64748b'),
-    frame: hexToRgb('#ffe600'),
     particle: hexToRgb('#ffe600'),
   },
-  // P5 Metaverse — Phantom Thieves Crimson & Pitch Black
+  // P5 Shibuya Metaverse — Crimson Sky, Pitch-Black Skyscrapers & Neon White/Red Billboards
   {
-    skyTop: hexToRgb('#6b0009'),
-    skyBottom: hexToRgb('#c40014'),
-    floor: hexToRgb('#4a0006'),
+    skyTop: hexToRgb('#590007'),
+    skyBottom: hexToRgb('#ba0012'),
+    road: hexToRgb('#0a080c'),
+    sidewalk: hexToRgb('#2b0509'),
+    building: hexToRgb('#12090d'),
+    buildingSide: hexToRgb('#080508'),
+    windowLit: hexToRgb('#ff2438'),
     rail: hexToRgb('#ffffff'),
-    accent: hexToRgb('#08080a'),
-    frame: hexToRgb('#ffffff'),
+    accent: hexToRgb('#ffffff'),
     particle: hexToRgb('#ffffff'),
   },
 ];
@@ -175,10 +227,13 @@ function lerpPalette(a: WorldPalette, b: WorldPalette, t: number): WorldPalette 
   return {
     skyTop: lerpRgb(a.skyTop, b.skyTop, t),
     skyBottom: lerpRgb(a.skyBottom, b.skyBottom, t),
-    floor: lerpRgb(a.floor, b.floor, t),
+    road: lerpRgb(a.road, b.road, t),
+    sidewalk: lerpRgb(a.sidewalk, b.sidewalk, t),
+    building: lerpRgb(a.building, b.building, t),
+    buildingSide: lerpRgb(a.buildingSide, b.buildingSide, t),
+    windowLit: lerpRgb(a.windowLit, b.windowLit, t),
     rail: lerpRgb(a.rail, b.rail, t),
     accent: lerpRgb(a.accent, b.accent, t),
-    frame: lerpRgb(a.frame, b.frame, t),
     particle: lerpRgb(a.particle, b.particle, t),
   };
 }
@@ -191,6 +246,38 @@ function samplePalette(eraFloat: number, darkBlend: number): WorldPalette {
   const lightMix = lerpPalette(LIGHT_PALETTES[idx], LIGHT_PALETTES[nextIdx], t);
   const darkMix = lerpPalette(DARK_PALETTES[idx], DARK_PALETTES[nextIdx], t);
   return lerpPalette(lightMix, darkMix, darkBlend);
+}
+
+interface ProjectedPt {
+  x: number;
+  y: number;
+  scale: number;
+  dz: number;
+}
+
+function fillQuad(
+  ctx: CanvasRenderingContext2D,
+  p1: ProjectedPt,
+  p2: ProjectedPt,
+  p3: ProjectedPt,
+  p4: ProjectedPt,
+  fill: string,
+  stroke?: string,
+  lineWidth = 1.2
+) {
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.lineTo(p3.x, p3.y);
+  ctx.lineTo(p4.x, p4.y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
 }
 
 export default function PersonaPath3D({
@@ -219,9 +306,64 @@ export default function PersonaPath3D({
     if (!ctx) return;
 
     const MAX_Z = 480;
-    const DRAW_DIST = 235;
-    const PORTAL_STEP = 26;
+    const DRAW_DIST = 245;
+    const BLOCK_STEP = 22;
     const TILE_STEP = 16;
+
+    // Precompute deterministic city blocks along Z = 8..740 on left & right sides
+    const cityBlocks: CityBlock[] = [];
+    for (let z = 8, row = 0; z <= 740; z += BLOCK_STEP, row++) {
+      const cityFloat = Math.min(4, Math.max(0, (z / MAX_Z) * 4));
+      for (const side of [-1, 1] as const) {
+        const seed = row * 17 + (side === 1 ? 7 : 3);
+        const hRand = ((seed * 37 + 13) % 100) / 100;
+        const wRand = ((seed * 53 + 29) % 100) / 100;
+        const sRand = ((seed * 71 + 11) % 100) / 100;
+
+        // Zone height profiles:
+        // Inaba (cityFloat ~ 3) has shorter 2-3 story townhouses; Shibuya (~4) & Tatsumi (~2) tower high
+        let baseMin = 125;
+        let baseMax = 215;
+        if (cityFloat < 0.7) {
+          baseMin = 115;
+          baseMax = 195;
+        } else if (cityFloat < 1.6) {
+          baseMin = 150;
+          baseMax = 250;
+        } else if (cityFloat < 2.55) {
+          baseMin = 175;
+          baseMax = 285;
+        } else if (cityFloat < 3.45) {
+          baseMin = 88;
+          baseMax = 148;
+        } else {
+          baseMin = 195;
+          baseMax = 320;
+        }
+
+        const height = baseMin + hRand * (baseMax - baseMin);
+        const width = 62 + wRand * 34;
+        const setback = 132 + sRand * 28;
+        const winCols = cityFloat >= 2.55 && cityFloat < 3.45 ? 3 : 4;
+        const winRows = Math.max(3, Math.min(8, Math.round(height / 36)));
+
+        cityBlocks.push({
+          z,
+          side,
+          setback,
+          width,
+          depth: 15,
+          height,
+          cityFloat,
+          winCols,
+          winRows,
+          litMask: (seed * 977 + row * 131) & 0xffff,
+          hasLandmarkProp: row % 2 === (side === 1 ? 0 : 1),
+          hasOverheadSpan: side === -1 && row % 2 === 0,
+          signVariant: seed % 3,
+        });
+      }
+    }
 
     let width = 1280;
     let height = 800;
@@ -236,11 +378,11 @@ export default function PersonaPath3D({
     let yaw = 0;
     let pitch = 0;
 
-    const sparks = Array.from({ length: 48 }, (_, i) => ({
-      x: (((i * 67 + 19) % 200) - 100) * 1.45,
-      y: (((i * 43 + 11) % 160) - 85) * 1.0,
-      zOffset: (i / 48) * DRAW_DIST,
-      size: 1.4 + (i % 4) * 0.9,
+    const sparks = Array.from({ length: 44 }, (_, i) => ({
+      x: (((i * 67 + 19) % 200) - 100) * 1.15,
+      y: (((i * 43 + 11) % 160) - 90) * 0.9,
+      zOffset: (i / 44) * DRAW_DIST,
+      size: 1.3 + (i % 4) * 0.85,
       phase: i * 0.7,
     }));
 
@@ -264,6 +406,130 @@ export default function PersonaPath3D({
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
+    const drawHorizonSkyline = (
+      horizonX: number,
+      horizonY: number,
+      pal: WorldPalette,
+      eraFloat: number,
+      dark: number
+    ) => {
+      const silColor = rgba(pal.buildingSide, 0.42);
+      const trimColor = rgba(pal.rail, 0.32);
+
+      // Subtle background mountain hills specifically for Inaba (eraFloat ~ 3)
+      if (eraFloat > 2.25 && eraFloat < 3.65) {
+        const wHill = 1 - Math.min(1, Math.abs(eraFloat - 3.0) / 0.75);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + 80);
+        ctx.quadraticCurveTo(width * 0.22, horizonY - 95 * wHill, width * 0.48, horizonY + 12);
+        ctx.quadraticCurveTo(width * 0.76, horizonY - 115 * wHill, width, horizonY + 40);
+        ctx.lineTo(width, horizonY + 110);
+        ctx.closePath();
+        ctx.fillStyle = rgba(pal.buildingSide, 0.28 * wHill);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Procedural city horizon skyline band anchored smoothly around horizonX/horizonY
+      const span = width * 1.15;
+      const startX = horizonX - span * 0.5;
+      const cols = 22;
+      const colW = span / cols;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY + 120);
+      for (let i = 0; i < cols; i++) {
+        const x0 = startX + i * colW;
+        const hash = ((i * 73 + 19) % 100) / 100;
+        // Taller towers in Sumaru/Tatsumi/Shibuya, lower in Inaba
+        const inabaDip = eraFloat > 2.4 && eraFloat < 3.4 ? 0.52 : 1.0;
+        const shibuyaBoost = eraFloat > 3.3 ? 1.32 : 1.0;
+        const bh = (28 + hash * 85) * inabaDip * shibuyaBoost;
+        ctx.lineTo(x0, horizonY + 8 - bh);
+        ctx.lineTo(x0 + colW * 0.92, horizonY + 8 - bh);
+      }
+      ctx.lineTo(width, horizonY + 120);
+      ctx.closePath();
+      ctx.fillStyle = silColor;
+      ctx.fill();
+
+      // Iconic distant skyline landmarks per Persona city
+      // P2 Sumaru City Clock Tower spire (eraFloat 0.6..1.55)
+      if (eraFloat >= 0.55 && eraFloat <= 1.65) {
+        const weight = 1 - Math.min(1, Math.abs(eraFloat - 1.0) / 0.65);
+        ctx.strokeStyle = rgba(pal.rail, 0.55 * weight);
+        ctx.fillStyle = rgba(pal.building, 0.65 * weight);
+        ctx.lineWidth = 2;
+        const tw = 22;
+        const th = 145;
+        ctx.fillRect(horizonX - tw * 0.5, horizonY - th, tw, th + 20);
+        ctx.beginPath();
+        ctx.moveTo(horizonX - tw * 0.5, horizonY - th);
+        ctx.lineTo(horizonX, horizonY - th - 42);
+        ctx.lineTo(horizonX + tw * 0.5, horizonY - th);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(horizonX, horizonY - th + 22, 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // P3 Tatsumi Port Island Moonlight Bridge pylons + Dark Hour 00:00 Clock Ring (eraFloat 1.4..2.65)
+      if (eraFloat >= 1.4 && eraFloat <= 2.65) {
+        const weight = 1 - Math.min(1, Math.abs(eraFloat - 2.0) / 0.65);
+        ctx.strokeStyle = trimColor;
+        ctx.lineWidth = 2;
+        for (const offset of [-135, 135]) {
+          const px = horizonX + offset;
+          ctx.beginPath();
+          ctx.moveTo(px - 18, horizonY + 12);
+          ctx.lineTo(px, horizonY - 125 * weight);
+          ctx.lineTo(px + 18, horizonY + 12);
+          ctx.stroke();
+        }
+
+        // Luminous 00:00 Dark Hour 12-tick clock halo when Dark Mode is active
+        if (dark > 0.08) {
+          const clockAlpha = dark * weight * 0.36;
+          const ringR = Math.min(width, height) * 0.21;
+          ctx.beginPath();
+          ctx.arc(horizonX, horizonY - 10, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(hexToRgb('#18f2a2'), clockAlpha);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          for (let h = 0; h < 12; h++) {
+            const ang = (h / 12) * Math.PI * 2 - Math.PI / 2;
+            const rIn = h === 0 ? ringR * 0.82 : ringR * 0.88;
+            ctx.beginPath();
+            ctx.moveTo(horizonX + Math.cos(ang) * rIn, horizonY - 10 + Math.sin(ang) * rIn);
+            ctx.lineTo(horizonX + Math.cos(ang) * ringR, horizonY - 10 + Math.sin(ang) * ringR);
+            ctx.strokeStyle = rgba(hexToRgb(h === 0 ? '#2ceeff' : '#18f2a2'), clockAlpha * 1.4);
+            ctx.lineWidth = h === 0 ? 3 : 1.5;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // P5 Shibuya Curved Landmark Tower Silhouette (eraFloat > 3.3)
+      if (eraFloat >= 3.3) {
+        const weight = Math.min(1, (eraFloat - 3.3) / 0.7);
+        const cx = horizonX + 76;
+        ctx.fillStyle = rgba(pal.building, 0.55 * weight);
+        ctx.fillRect(cx - 20, horizonY - 135, 40, 145);
+        ctx.beginPath();
+        ctx.arc(cx, horizonY - 135, 20, Math.PI, 0);
+        ctx.fill();
+        ctx.strokeStyle = rgba(pal.windowLit, 0.55 * weight);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 12, horizonY - 115, 24, 58);
+      }
+
+      ctx.restore();
+    };
+
     const drawScene = (timeSec: number) => {
       const targetZ = targetZRef.current;
       const diff = targetZ - camZ;
@@ -277,7 +543,8 @@ export default function PersonaPath3D({
       distanceWalked += vel * 0.22;
 
       const darkDiff = targetDarkRef.current - darkBlend;
-      darkBlend += prefersReducedMotion || Math.abs(darkDiff) < 0.005 ? darkDiff : darkDiff * 0.14;
+      darkBlend +=
+        prefersReducedMotion || Math.abs(darkDiff) < 0.005 ? darkDiff : darkDiff * 0.14;
 
       yaw += (targetYaw - yaw) * 0.08;
       pitch += (targetPitch - pitch) * 0.08;
@@ -310,8 +577,8 @@ export default function PersonaPath3D({
       const cosRoll = Math.cos(roll);
       const sinRoll = Math.sin(roll);
 
-      const project = (wx: number, wy: number, wz: number) => {
-        const dz = wz - camZ;
+      const project = (wx: number, wy: number, wz: number): ProjectedPt => {
+        const dz = Math.max(0.5, wz - camZ);
         const scale = focal / dz;
         const relX = wx + (pathX(wz) - camX - camDX * dz);
         const relY = wy + (pathY(wz) - camY - camDY * dz);
@@ -330,15 +597,15 @@ export default function PersonaPath3D({
       const portalX = farCenter.x;
       const portalY = farCenter.y;
 
-      // 1. Sky / Void Backdrop Gradient
+      // 1. Sky Gradient Backdrop
       const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
       skyGrad.addColorStop(0, rgba(pal.skyTop, 1));
-      skyGrad.addColorStop(0.55, rgba(pal.skyBottom, 1));
-      skyGrad.addColorStop(1, rgba(pal.floor, 1));
+      skyGrad.addColorStop(0.56, rgba(pal.skyBottom, 1));
+      skyGrad.addColorStop(1, rgba(pal.road, 1));
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Horizon Vanishing-Point Portal Glow anchored to the curve ahead
+      // 2. Horizon City Glow & Distant Skyline Silhouette
       const glowRadius = Math.max(width, height) * 0.45;
       const portalGlow = ctx.createRadialGradient(
         portalX,
@@ -349,39 +616,14 @@ export default function PersonaPath3D({
         glowRadius
       );
       portalGlow.addColorStop(0, rgba(pal.rail, 0.36));
-      portalGlow.addColorStop(0.35, rgba(pal.accent, 0.14));
+      portalGlow.addColorStop(0.38, rgba(pal.windowLit, 0.14));
       portalGlow.addColorStop(1, rgba(pal.skyBottom, 0));
       ctx.fillStyle = portalGlow;
       ctx.fillRect(0, 0, width, height);
 
-      // 2b. Persona 3 Dark Hour Midnight 12-Tick Clock Ring when Dark Mode is active around Section 03
-      if (darkBlend > 0.08 && eraFloat > 1.35 && eraFloat < 2.65) {
-        const proximity = 1 - Math.min(1, Math.abs(eraFloat - 2.0) / 0.65);
-        const clockAlpha = darkBlend * proximity * 0.32;
-        if (clockAlpha > 0.01) {
-          const ringR = Math.min(width, height) * 0.22;
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(portalX, portalY, ringR, 0, Math.PI * 2);
-          ctx.strokeStyle = rgba(hexToRgb('#18f2a2'), clockAlpha);
-          ctx.lineWidth = 2;
-          ctx.stroke();
+      drawHorizonSkyline(portalX, portalY, pal, eraFloat, darkBlend);
 
-          for (let h = 0; h < 12; h++) {
-            const ang = (h / 12) * Math.PI * 2 - Math.PI / 2;
-            const rIn = h === 0 ? ringR * 0.82 : ringR * 0.88;
-            ctx.beginPath();
-            ctx.moveTo(portalX + Math.cos(ang) * rIn, portalY + Math.sin(ang) * rIn);
-            ctx.lineTo(portalX + Math.cos(ang) * ringR, portalY + Math.sin(ang) * ringR);
-            ctx.strokeStyle = rgba(hexToRgb(h === 0 ? '#2ceeff' : '#18f2a2'), clockAlpha * 1.4);
-            ctx.lineWidth = h === 0 ? 3 : 1.5;
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-      }
-
-      // 3. Curved 3D Floor Plane & Spline Walkway Rails (wy = +92)
+      // 3. Curved 3D City Street, Sidewalks & Center Road Markings (wy = +92)
       const floorY = 92;
       const nearZ = camZ + 2.5;
       const FLOOR_SEGMENTS = 28;
@@ -391,189 +633,341 @@ export default function PersonaPath3D({
         floorZs.push(nearZ + (farZ - nearZ) * u * u);
       }
 
+      // Outer Sidewalk Plane (-350..+350)
       ctx.beginPath();
       for (let i = 0; i < floorZs.length; i++) {
-        const pt = project(-360, floorY, floorZs[i]);
+        const pt = project(-350, floorY, floorZs[i]);
         if (i === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       }
       for (let i = floorZs.length - 1; i >= 0; i--) {
-        const pt = project(360, floorY, floorZs[i]);
+        const pt = project(350, floorY, floorZs[i]);
         ctx.lineTo(pt.x, pt.y);
       }
       ctx.closePath();
-      ctx.fillStyle = rgba(pal.floor, 0.92);
+      ctx.fillStyle = rgba(pal.sidewalk, 0.94);
       ctx.fill();
 
-      // Perspective Longitudinal Curved Floor Rails
-      const railXs = [-160, -105, -52, 0, 52, 105, 160];
-      for (const rx of railXs) {
-        const isMainRail = Math.abs(rx) === 105;
+      // Inner Asphalt Avenue (-108..+108)
+      ctx.beginPath();
+      for (let i = 0; i < floorZs.length; i++) {
+        const pt = project(-108, floorY, floorZs[i]);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      for (let i = floorZs.length - 1; i >= 0; i--) {
+        const pt = project(108, floorY, floorZs[i]);
+        ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = rgba(pal.road, 0.96);
+      ctx.fill();
+
+      // Street Curbs & Sidewalk Lines
+      for (const rx of [-152, -108, 108, 152]) {
+        const isCurb = Math.abs(rx) === 108;
         ctx.beginPath();
         for (let i = 0; i < floorZs.length; i++) {
           const pt = project(rx, floorY, floorZs[i]);
           if (i === 0) ctx.moveTo(pt.x, pt.y);
           else ctx.lineTo(pt.x, pt.y);
         }
-        ctx.strokeStyle = isMainRail ? rgba(pal.rail, 0.72) : rgba(pal.accent, 0.24);
-        ctx.lineWidth = isMainRail ? 2.6 : 1.1;
+        ctx.strokeStyle = isCurb ? rgba(pal.rail, 0.78) : rgba(pal.accent, 0.28);
+        ctx.lineWidth = isCurb ? 2.6 : 1.1;
         ctx.stroke();
       }
 
-      // Cross Floor Grid Lines & Forward Walkway Chevrons
+      // Dashed Road Centerline & Sidewalk Slab Dividers
       const firstTile = Math.ceil((camZ + 4) / TILE_STEP) * TILE_STEP;
       for (let tz = firstTile; tz < farZ; tz += TILE_STEP) {
         const fog = 1 - (tz - camZ) / DRAW_DIST;
-        if (fog <= 0) continue;
+        if (fog <= 0.02) continue;
 
-        const leftPt = project(-175, floorY, tz);
-        const rightPt = project(175, floorY, tz);
-        ctx.beginPath();
-        ctx.moveTo(leftPt.x, leftPt.y);
-        ctx.lineTo(rightPt.x, rightPt.y);
-        ctx.strokeStyle = rgba(pal.accent, fog * 0.25);
-        ctx.lineWidth = Math.max(0.8, fog * 1.6);
-        ctx.stroke();
+        // Sidewalk joint lines left & right
+        for (const [sx0, sx1] of [
+          [-260, -108],
+          [108, 260],
+        ]) {
+          const a = project(sx0, floorY, tz);
+          const b = project(sx1, floorY, tz);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = rgba(pal.accent, fog * 0.22);
+          ctx.lineWidth = Math.max(0.8, fog * 1.4);
+          ctx.stroke();
+        }
 
-        // Center-path directional floor chevron pointing forward
-        const chevBackL = project(-30, floorY, tz - 3.5);
-        const chevTip = project(0, floorY, tz + 4.5);
-        const chevBackR = project(30, floorY, tz - 3.5);
+        // Dashed center lane divider
+        const dashStart = project(0, floorY, tz);
+        const dashEnd = project(0, floorY, Math.min(farZ, tz + 7.5));
         ctx.beginPath();
-        ctx.moveTo(chevBackL.x, chevBackL.y);
-        ctx.lineTo(chevTip.x, chevTip.y);
-        ctx.lineTo(chevBackR.x, chevBackR.y);
-        ctx.strokeStyle = rgba(pal.rail, fog * 0.55);
-        ctx.lineWidth = Math.max(1, fog * 2.2);
+        ctx.moveTo(dashStart.x, dashStart.y);
+        ctx.lineTo(dashEnd.x, dashEnd.y);
+        ctx.strokeStyle = rgba(pal.rail, fog * 0.72);
+        ctx.lineWidth = Math.max(1.2, fog * 2.8);
         ctx.stroke();
       }
 
-      // 4. Painter's-Algorithm Far-to-Near 3D Corridor Arches & Era Props
-      const firstPortal = Math.floor((camZ + DRAW_DIST) / PORTAL_STEP) * PORTAL_STEP;
-      for (let pz = firstPortal; pz > camZ + 4; pz -= PORTAL_STEP) {
-        const dz = pz - camZ;
+      // Destination Crosswalks (with extra wide Shibuya Scramble at P5)
+      for (const cw of MILESTONE_CROSSWALKS) {
+        const dz = cw.z - camZ;
+        if (dz <= 5 || dz >= DRAW_DIST) continue;
         const fog = Math.max(0, Math.min(1, 1 - dz / DRAW_DIST));
-        if (fog <= 0.02) continue;
+        const stripeRgb = lerpRgb(hexToRgb(cw.dayHex), hexToRgb(cw.darkHex), darkBlend);
+        const depthSpan = cw.isScramble ? 13 : 8;
 
-        const portalEra = (pz / MAX_Z) * 4;
-        const pPal = samplePalette(portalEra, darkBlend);
-
-        // Tilted Palace frame angle in Persona 5 section
-        const p5Tilt = portalEra > 3.2 ? ((pz / PORTAL_STEP) % 2 === 0 ? 10 : -10) : 0;
-
-        const tl = project(-122 + p5Tilt, -96, pz);
-        const tr = project(122 + p5Tilt, -96, pz);
-        const br = project(122, floorY, pz);
-        const bl = project(-122, floorY, pz);
-
-        // Outer Structural Corridor Frame
-        ctx.beginPath();
-        ctx.moveTo(bl.x, bl.y);
-        ctx.lineTo(tl.x, tl.y);
-        ctx.lineTo(tr.x, tr.y);
-        ctx.lineTo(br.x, br.y);
-        ctx.strokeStyle = rgba(pPal.frame, fog * 0.78);
-        ctx.lineWidth = Math.max(1.2, fog * 4.5);
-        ctx.stroke();
-
-        // Inner Highlight Trim (Double-gate P1/P2, Cyan glow P3, Black/White P4/P5)
-        const itl = project(-112 + p5Tilt, -86, pz);
-        const itr = project(112 + p5Tilt, -86, pz);
-        const ibr = project(112, floorY, pz);
-        const ibl = project(-112, floorY, pz);
-
-        ctx.beginPath();
-        ctx.moveTo(ibl.x, ibl.y);
-        ctx.lineTo(itl.x, itl.y);
-        ctx.lineTo(itr.x, itr.y);
-        ctx.lineTo(ibr.x, ibr.y);
-        ctx.strokeStyle = rgba(
-          portalEra > 3.2 && darkBlend > 0.35 ? hexToRgb('#ff2438') : pPal.rail,
-          fog * (portalEra > 3.2 && darkBlend > 0.35 ? 0.68 : 0.45)
-        );
-        ctx.lineWidth = Math.max(0.8, fog * 2.0);
-        ctx.stroke();
-
-        // Section-Specific 3D Side Wall Props
-        if (portalEra >= 2.55 && portalEra <= 3.55) {
-          // Floating 3D TV Screens flanking the path (eerie Midnight TV glow in Dark Mode)
-          const tvSide = (Math.round(pz / PORTAL_STEP) % 2 === 0 ? -1 : 1) * 144;
-          const tvTopL = project(tvSide - 22, -28, pz);
-          const tvTopR = project(tvSide + 22, -28, pz);
-          const tvBotR = project(tvSide + 22, 16, pz);
-          const tvBotL = project(tvSide - 22, 16, pz);
-
-          ctx.beginPath();
-          ctx.moveTo(tvTopL.x, tvTopL.y);
-          ctx.lineTo(tvTopR.x, tvTopR.y);
-          ctx.lineTo(tvBotR.x, tvBotR.y);
-          ctx.lineTo(tvBotL.x, tvBotL.y);
-          ctx.closePath();
-          ctx.fillStyle =
-            darkBlend > 0.25
-              ? rgba(hexToRgb('#ffe600'), fog * 0.26 * darkBlend)
-              : rgba(pPal.frame, fog * 0.85);
-          ctx.fill();
-          ctx.strokeStyle = rgba(darkBlend > 0.25 ? pPal.rail : pPal.accent, fog * 0.78);
-          ctx.lineWidth = Math.max(1, fog * 2);
-          ctx.stroke();
-        } else if (portalEra >= 1.55 && portalEra < 2.55) {
-          // Tall Side Light Pylons
-          for (const side of [-112, 112]) {
-            const topP = project(side, -65, pz);
-            const botP = project(side, floorY - 12, pz);
-            ctx.beginPath();
-            ctx.moveTo(topP.x, topP.y);
-            ctx.lineTo(botP.x, botP.y);
-            ctx.strokeStyle = rgba(pPal.rail, fog * 0.65);
-            ctx.lineWidth = Math.max(1.5, fog * 5);
-            ctx.stroke();
-          }
+        for (let lx = -92; lx <= 80; lx += 24) {
+          const fl = project(lx, floorY, cw.z);
+          const fr = project(lx + 12, floorY, cw.z);
+          const br = project(lx + 12, floorY, cw.z + depthSpan);
+          const bl = project(lx, floorY, cw.z + depthSpan);
+          fillQuad(ctx, fl, fr, br, bl, rgba(stripeRgb, fog * 0.72));
         }
       }
 
-      // 4b. Glowing Section Milestone Gateways along Z
-      for (const gate of MILESTONE_GATES) {
-        const dz = gate.z - camZ;
-        if (dz <= 4 || dz >= DRAW_DIST) continue;
+      // 4. Far-to-Near 3D Extruded City Buildings, Lit Windows, Utility Lines & Neon Signage
+      for (let i = cityBlocks.length - 1; i >= 0; i--) {
+        const blk = cityBlocks[i];
+        const dz = blk.z - camZ;
+        if (dz <= 5 || dz > DRAW_DIST) continue;
+
         const fog = Math.max(0, Math.min(1, 1 - dz / DRAW_DIST));
-        const rgb = lerpRgb(hexToRgb(gate.dayHex), hexToRgb(gate.darkHex), darkBlend);
+        if (fog <= 0.02) continue;
 
-        const gbl = project(-132, floorY, gate.z);
-        const gtl = project(-132, -106, gate.z);
-        const gtr = project(132, -106, gate.z);
-        const gbr = project(132, floorY, gate.z);
+        const bPal = samplePalette(blk.cityFloat, darkBlend);
+        const zFront = blk.z;
+        const zBack = blk.z + blk.depth;
+        const innerX = blk.side * blk.setback;
+        const outerX = blk.side * (blk.setback + blk.width);
+        const topY = floorY - blk.height;
 
-        ctx.beginPath();
-        ctx.moveTo(gbl.x, gbl.y);
-        ctx.lineTo(gtl.x, gtl.y);
-        ctx.lineTo(gtr.x, gtr.y);
-        ctx.lineTo(gbr.x, gbr.y);
-        ctx.strokeStyle = rgba(rgb, fog * 0.88);
-        ctx.lineWidth = Math.max(1.8, fog * 5.2);
-        ctx.stroke();
+        // Overhead city transit / power lines spanning across avenue (drawn from left-side block)
+        if (blk.hasOverheadSpan) {
+          if (blk.cityFloat >= 1.55 && blk.cityFloat < 2.55) {
+            // Tatsumi Port Island overhead monorail beam
+            const mlBot = project(-132, -62, zFront);
+            const mlTop = project(-132, -74, zFront);
+            const mrTop = project(132, -74, zFront);
+            const mrBot = project(132, -62, zFront);
+            fillQuad(
+              ctx,
+              mlBot,
+              mlTop,
+              mrTop,
+              mrBot,
+              rgba(bPal.buildingSide, fog * 0.85),
+              rgba(bPal.rail, fog * 0.6),
+              Math.max(1, fog * 1.8)
+            );
+          } else if (blk.cityFloat >= 2.55 && blk.cityFloat < 3.45) {
+            // Inaba sagging overhead power lines
+            const wireMidY = -58;
+            const wl = project(-124, -68, zFront);
+            const wm = project(0, wireMidY, zFront);
+            const wr = project(124, -68, zFront);
+            ctx.beginPath();
+            ctx.moveTo(wl.x, wl.y);
+            ctx.quadraticCurveTo(wm.x, wm.y, wr.x, wr.y);
+            ctx.strokeStyle = rgba(bPal.accent, fog * 0.52);
+            ctx.lineWidth = Math.max(0.8, fog * 1.6);
+            ctx.stroke();
+          } else if (blk.cityFloat >= 3.45) {
+            // Shibuya elevated rail viaduct girder
+            const glBot = project(-140, -86, zFront);
+            const glTop = project(-140, -104, zFront);
+            const grTop = project(140, -104, zFront);
+            const grBot = project(140, -86, zFront);
+            fillQuad(
+              ctx,
+              glBot,
+              glTop,
+              grTop,
+              grBot,
+              rgba(bPal.buildingSide, fog * 0.9),
+              rgba(bPal.windowLit, fog * 0.5),
+              Math.max(1, fog * 2)
+            );
+          }
+        }
 
-        // Top Portal Diamond Marker & Numeral
-        const badgeCenter = project(0, -106, gate.z);
-        const r = Math.max(4, (focal / dz) * 6.5);
-        ctx.beginPath();
-        ctx.moveTo(badgeCenter.x, badgeCenter.y - r);
-        ctx.lineTo(badgeCenter.x + r, badgeCenter.y);
-        ctx.lineTo(badgeCenter.x, badgeCenter.y + r);
-        ctx.lineTo(badgeCenter.x - r, badgeCenter.y);
-        ctx.closePath();
-        ctx.fillStyle = rgba(rgb, fog * 0.9);
-        ctx.fill();
+        // Inner street-facing wall (facing avenue)
+        const sFrontBot = project(innerX, floorY, zFront);
+        const sFrontTop = project(innerX, topY, zFront);
+        const sBackTop = project(innerX, topY, zBack);
+        const sBackBot = project(innerX, floorY, zBack);
+
+        fillQuad(
+          ctx,
+          sFrontBot,
+          sFrontTop,
+          sBackTop,
+          sBackBot,
+          rgba(bPal.buildingSide, fog * 0.94),
+          rgba(bPal.accent, fog * 0.45),
+          Math.max(0.8, fog * 1.5)
+        );
+
+        // Front-facing facade
+        const fInBot = sFrontBot;
+        const fInTop = sFrontTop;
+        const fOutTop = project(outerX, topY, zFront);
+        const fOutBot = project(outerX, floorY, zFront);
+
+        fillQuad(
+          ctx,
+          fInBot,
+          fInTop,
+          fOutTop,
+          fOutBot,
+          rgba(bPal.building, fog * 0.94),
+          rgba(bPal.rail, fog * 0.55),
+          Math.max(0.9, fog * 1.8)
+        );
+
+        // Deterministic lit windows across front facade
+        const winAlpha = darkBlend > 0.2 ? fog * (0.45 + 0.4 * darkBlend) : fog * 0.42;
+        for (let r = 0; r < blk.winRows; r++) {
+          const wyTop = topY + 12 + r * ((blk.height - 26) / blk.winRows);
+          const wyBot = wyTop + 10;
+          if (wyBot >= floorY - 8) continue;
+
+          for (let c = 0; c < blk.winCols; c++) {
+            const bit = (blk.litMask >> ((r * 3 + c) % 15)) & 1;
+            const u0 = 0.14 + (c / blk.winCols) * 0.74;
+            const u1 = u0 + 0.46 / blk.winCols;
+            const wx0 = innerX + (outerX - innerX) * u0;
+            const wx1 = innerX + (outerX - innerX) * u1;
+            const wp1 = project(wx0, wyBot, zFront);
+            const wp2 = project(wx0, wyTop, zFront);
+            const wp3 = project(wx1, wyTop, zFront);
+            const wp4 = project(wx1, wyBot, zFront);
+            fillQuad(
+              ctx,
+              wp1,
+              wp2,
+              wp3,
+              wp4,
+              rgba(bit ? bPal.windowLit : bPal.buildingSide, bit ? winAlpha : fog * 0.35)
+            );
+          }
+        }
+
+        // City-specific architectural features
+        if (blk.cityFloat < 0.7 && blk.hasLandmarkProp) {
+          // Mikage-cho: Rooftop water tank
+          const tankX = (innerX + outerX) * 0.5;
+          const t1 = project(tankX - 10, topY, zFront);
+          const t2 = project(tankX - 10, topY - 14, zFront);
+          const t3 = project(tankX + 10, topY - 14, zFront);
+          const t4 = project(tankX + 10, topY, zFront);
+          fillQuad(
+            ctx,
+            t1,
+            t2,
+            t3,
+            t4,
+            rgba(bPal.buildingSide, fog * 0.9),
+            rgba(bPal.rail, fog * 0.5)
+          );
+        } else if (blk.cityFloat >= 0.7 && blk.cityFloat < 1.55 && blk.hasLandmarkProp) {
+          // Sumaru City: Stepped Art-Deco crown pediment
+          const c1 = project(innerX + blk.side * 8, topY, zFront);
+          const c2 = project(innerX + blk.side * 8, topY - 18, zFront);
+          const c3 = project(outerX - blk.side * 8, topY - 18, zFront);
+          const c4 = project(outerX - blk.side * 8, topY, zFront);
+          fillQuad(
+            ctx,
+            c1,
+            c2,
+            c3,
+            c4,
+            rgba(bPal.building, fog * 0.95),
+            rgba(bPal.rail, fog * 0.75)
+          );
+        } else if (blk.cityFloat >= 2.55 && blk.cityFloat < 3.45) {
+          // Inaba: Pitched gabled roof + shopfront awning + roadside utility pole
+          const ridgeX = (innerX + outerX) * 0.5;
+          const peak = project(ridgeX, topY - 26, zFront);
+          ctx.beginPath();
+          ctx.moveTo(fInTop.x, fInTop.y);
+          ctx.lineTo(peak.x, peak.y);
+          ctx.lineTo(fOutTop.x, fOutTop.y);
+          ctx.closePath();
+          ctx.fillStyle = rgba(bPal.buildingSide, fog * 0.92);
+          ctx.fill();
+          ctx.strokeStyle = rgba(bPal.accent, fog * 0.6);
+          ctx.lineWidth = Math.max(0.8, fog * 1.4);
+          ctx.stroke();
+
+          // Ground-floor awning trim
+          const awL = project(innerX - blk.side * 6, floorY - 24, zFront);
+          const awR = project(outerX, floorY - 24, zFront);
+          const awB = project(outerX, floorY - 18, zFront);
+          const awLB = project(innerX - blk.side * 6, floorY - 18, zFront);
+          fillQuad(ctx, awL, awR, awB, awLB, rgba(bPal.rail, fog * 0.78));
+
+          // Utility pole on curb
+          if (blk.hasLandmarkProp) {
+            const poleX = blk.side * 124;
+            const pBot = project(poleX, floorY, zFront);
+            const pTop = project(poleX, -76, zFront);
+            ctx.beginPath();
+            ctx.moveTo(pBot.x, pBot.y);
+            ctx.lineTo(pTop.x, pTop.y);
+            ctx.strokeStyle = rgba(bPal.accent, fog * 0.72);
+            ctx.lineWidth = Math.max(1.2, fog * 3.4);
+            ctx.stroke();
+          }
+        } else if (blk.cityFloat >= 3.45 && blk.hasLandmarkProp) {
+          // Shibuya: Protruding vertical neon billboard overhanging sidewalk
+          const signXIn = innerX - blk.side * 22;
+          const signXOut = innerX - blk.side * 3;
+          const sb1 = project(signXIn, floorY - 38, zFront);
+          const sb2 = project(signXIn, topY + 28, zFront);
+          const sb3 = project(signXOut, topY + 28, zFront);
+          const sb4 = project(signXOut, floorY - 38, zFront);
+          fillQuad(
+            ctx,
+            sb1,
+            sb2,
+            sb3,
+            sb4,
+            rgba(bPal.windowLit, fog * (darkBlend > 0.2 ? 0.88 : 0.78)),
+            rgba(bPal.rail, fog * 0.9),
+            Math.max(1, fog * 1.8)
+          );
+        }
+
+        // Streetlamp / Waterfront Bollard on curb along avenues
+        if (blk.hasLandmarkProp && !(blk.cityFloat >= 2.55 && blk.cityFloat < 3.45)) {
+          const lampX = blk.side * 114;
+          const lBot = project(lampX, floorY, zFront);
+          const lTop = project(lampX, floorY - 58, zFront);
+          ctx.beginPath();
+          ctx.moveTo(lBot.x, lBot.y);
+          ctx.lineTo(lTop.x, lTop.y);
+          ctx.strokeStyle = rgba(bPal.accent, fog * 0.55);
+          ctx.lineWidth = Math.max(1, fog * 2.2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(lTop.x, lTop.y, Math.max(1.5, fog * 4.2), 0, Math.PI * 2);
+          ctx.fillStyle = rgba(bPal.windowLit, fog * 0.9);
+          ctx.fill();
+        }
       }
 
-      // 5. 3D Depth Particles Drifting Through Space
+      // 5. 3D Atmospheric City Sparks / Lights Drifting Along the Avenue
       for (const s of sparks) {
-        const relZ = (((s.zOffset - (camZ % DRAW_DIST) - timeSec * 14) % DRAW_DIST) + DRAW_DIST) % DRAW_DIST;
+        const relZ =
+          (((s.zOffset - (camZ % DRAW_DIST) - timeSec * 14) % DRAW_DIST) + DRAW_DIST) %
+          DRAW_DIST;
         if (relZ < 5) continue;
         const wz = camZ + relZ;
         const p = project(
-          s.x + Math.sin(timeSec + s.phase) * 6,
-          s.y + Math.cos(timeSec * 0.8 + s.phase) * 5,
+          s.x + Math.sin(timeSec + s.phase) * 5,
+          s.y + Math.cos(timeSec * 0.8 + s.phase) * 4,
           wz
         );
         const fog = 1 - relZ / DRAW_DIST;

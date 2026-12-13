@@ -63,8 +63,7 @@ function P3RadarChart() {
 
         <motion.polygon
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.5 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
+          animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: `${cx}px ${cy}px` }}
           points={polygonPoints}
@@ -137,14 +136,13 @@ export default function Era3About() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section id="p3-about" className="era-section-shell relative">
+    <section id="p3-about" className="relative w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-10">
       <div className="mx-auto w-full max-w-6xl">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
-          className="mb-10 border-b border-[#2ceeff]/45 pb-5"
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="mb-6 border-b border-[#2ceeff]/45 pb-4 sm:mb-8"
         >
           <span className="p3-clip-slant-both inline-block bg-[#e60012] px-4 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white shadow-[3px_3px_0_#05080f]">
             ERA III // PERSONA 3 RELOAD — STATUS &amp; CRAFT
@@ -158,10 +156,9 @@ export default function Era3About() {
           {/* Left: Tilted Stark-White Serif Philosophy Card */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.55 }}
-            className="p3-clip-card flex flex-col justify-between border-2 border-[#05080f] border-r-4 border-t-4 border-r-[#e60012] border-t-[#e60012] bg-white p-6 text-[#05080f] shadow-[6px_6px_0_#05080f] sm:p-9 lg:-rotate-1"
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+            className="p3-clip-card flex flex-col justify-between border-2 border-[#05080f] border-r-4 border-t-4 border-r-[#e60012] border-t-[#e60012] bg-white p-6 text-[#05080f] shadow-[6px_6px_0_#05080f] sm:p-7 lg:-rotate-1"
           >
             <div>
               <div className="flex items-center justify-between border-b-2 border-[#05080f] pb-3">
@@ -200,10 +197,9 @@ export default function Era3About() {
           {/* Right: Cobalt Halftone Craft Triad Radar Panel */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.55, delay: 0.08 }}
-            className="p3-halftone p3-clip-card border-2 border-[#2ceeff]/55 bg-[#04158a]/90 p-6 shadow-[6px_6px_0_#040712] sm:p-8"
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="p3-halftone p3-clip-card border-2 border-[#2ceeff]/55 bg-[#04158a]/90 p-6 shadow-[6px_6px_0_#040712] sm:p-7"
           >
             <div className="mb-3 flex items-center justify-between border-b border-[#2ceeff]/40 pb-3">
               <span className="font-mono text-xs font-bold uppercase tracking-[0.24em] text-[#2ceeff]">

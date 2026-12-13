@@ -39,7 +39,7 @@ export default function Era1Hero({
   return (
     <section
       id="p1-home"
-      className="relative flex min-h-[92vh] items-center px-4 pb-16 pt-24 sm:px-6 lg:px-10"
+      className="relative w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-10"
     >
       <div className="mx-auto grid w-full max-w-6xl items-stretch gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
         {/* Left: Persona 1 Protagonist Dossier Window */}

@@ -10,7 +10,7 @@ export default function PersonaBackdrop({ activeEra }: { activeEra: EraId }) {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0b0818]"
     >
       {/* Real-Time Interactive 3D Walkable Corridor Across All 5 Persona Worlds */}
-      <PersonaPath3D />
+      <PersonaPath3D activeEra={activeEra} />
 
       {/* Era I Subtle CRT Scanlines */}
       <div

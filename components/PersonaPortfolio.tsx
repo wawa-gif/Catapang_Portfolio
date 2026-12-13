@@ -1,7 +1,7 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiArrowUp } from 'react-icons/fi';
 import { EraId, PERSONA_ERAS, portfolioIdentity } from '@/lib/portfolio-data';
 import { playWalkChime } from '@/lib/ui-sfx';
@@ -12,7 +12,6 @@ import Era4Experience from './Era4Experience';
 import Era5Contact from './Era5Contact';
 import PersonaBackdrop from './PersonaBackdrop';
 import PersonaGameGuide from './PersonaGameGuide';
-import { PathWaypointGate } from './PersonaPathRail';
 
 const TOP_PILL_STYLES: Record<EraId, string> = {
   p1: 'border-2 border-[#9aa8d6] bg-[#0d0a1a]/90 text-[#f4f7ff] shadow-[3px_3px_0_#04030c]',
@@ -22,84 +21,122 @@ const TOP_PILL_STYLES: Record<EraId, string> = {
   p5: 'p5-jagged-btn border-2 border-white bg-[#08080a]/95 text-white shadow-[4px_4px_0_#e60012]',
 };
 
+const stageVariants: Variants = {
+  enter: ({ direction, reduced }: { direction: number; reduced: boolean }) =>
+    reduced
+      ? { opacity: 0 }
+      : {
+          opacity: 0,
+          scale: direction >= 0 ? 0.78 : 1.14,
+          y: direction >= 0 ? 18 : -18,
+          filter: 'blur(8px)',
+        },
+  center: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.42,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+  exit: ({ direction, reduced }: { direction: number; reduced: boolean }) =>
+    reduced
+      ? { opacity: 0, transition: { duration: 0.16 } }
+      : {
+          opacity: 0,
+          scale: direction >= 0 ? 1.14 : 0.78,
+          y: direction >= 0 ? -16 : 16,
+          filter: 'blur(6px)',
+          transition: {
+            duration: 0.28,
+            ease: [0.4, 0, 1, 1],
+          },
+        },
+};
+
 export default function PersonaPortfolio() {
   const [activeEra, setActiveEra] = useState<EraId>('p1');
+  const [direction, setDirection] = useState<number>(1);
   const [hoveredEra, setHoveredEra] = useState<EraId | null>(null);
-  const [scrollPercent, setScrollPercent] = useState(0);
+  const [isWalking, setIsWalking] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(true);
-  const [walkPulseKey, setWalkPulseKey] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const stageScrollRef = useRef<HTMLDivElement | null>(null);
+  const walkLockUntilRef = useRef<number>(0);
+  const walkTimerRef = useRef<number | null>(null);
 
   const walkToEra = useCallback(
     (eraId: EraId) => {
-      const meta = PERSONA_ERAS.find((e) => e.id === eraId);
-      if (!meta) return;
+      if (eraId === activeEra) {
+        stageScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const fromIdx = PERSONA_ERAS.findIndex((e) => e.id === activeEra);
+      const toIdx = PERSONA_ERAS.findIndex((e) => e.id === eraId);
+      if (toIdx === -1) return;
+
+      setDirection(toIdx >= fromIdx ? 1 : -1);
+      setActiveEra(eraId);
+      setHoveredEra(null);
       playWalkChime(sfxEnabled);
-      if (!prefersReducedMotion) {
-        setWalkPulseKey((prev) => prev + 1);
+
+      stageScrollRef.current?.scrollTo({ top: 0 });
+      walkLockUntilRef.current = Date.now() + 750;
+
+      if (walkTimerRef.current !== null) {
+        window.clearTimeout(walkTimerRef.current);
       }
-      const target = document.getElementById(meta.sectionId);
-      if (target) {
-        target.scrollIntoView({
-          behavior: prefersReducedMotion ? 'auto' : 'smooth',
-          block: 'start',
-        });
-      }
+      setIsWalking(true);
+      walkTimerRef.current = window.setTimeout(() => {
+        setIsWalking(false);
+        walkTimerRef.current = null;
+      }, 720);
     },
-    [prefersReducedMotion, sfxEnabled]
+    [activeEra, sfxEnabled]
   );
 
   useEffect(() => {
-    const updateScrollState = () => {
-      const viewportMid = window.innerHeight * 0.45;
-      let matched: EraId = 'p1';
-
-      for (const era of PERSONA_ERAS) {
-        const el = document.getElementById(era.sectionId);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= viewportMid && rect.bottom >= viewportMid * 0.4) {
-          matched = era.id;
-        }
-      }
-      setActiveEra(matched);
-
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
-      setScrollPercent(pct);
-    };
-
-    updateScrollState();
-    window.addEventListener('scroll', updateScrollState, { passive: true });
-    window.addEventListener('resize', updateScrollState, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateScrollState);
-      window.removeEventListener('resize', updateScrollState);
+      if (walkTimerRef.current !== null) {
+        window.clearTimeout(walkTimerRef.current);
+      }
     };
   }, []);
 
-  // Keyboard shortcuts: 1-5 walk along path, [ and ] step prev/next era
+  // Keyboard shortcuts: 1-5 walk along path, Arrows / [ ] step eras, Esc returns to Menu
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (document.querySelector('[role="dialog"]')) return;
 
+      const idx = PERSONA_ERAS.findIndex((item) => item.id === activeEra);
+
       if (e.key >= '1' && e.key <= '5') {
-        const idx = Number(e.key) - 1;
-        const targetEra = PERSONA_ERAS[idx];
+        const targetEra = PERSONA_ERAS[Number(e.key) - 1];
         if (targetEra) walkToEra(targetEra.id);
       } else if (e.key === ']') {
-        const idx = PERSONA_ERAS.findIndex((item) => item.id === activeEra);
         const next = PERSONA_ERAS[(idx + 1) % PERSONA_ERAS.length];
         walkToEra(next.id);
       } else if (e.key === '[') {
-        const idx = PERSONA_ERAS.findIndex((item) => item.id === activeEra);
         const prev = PERSONA_ERAS[(idx - 1 + PERSONA_ERAS.length) % PERSONA_ERAS.length];
         walkToEra(prev.id);
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        if (idx < PERSONA_ERAS.length - 1) {
+          e.preventDefault();
+          walkToEra(PERSONA_ERAS[idx + 1].id);
+        }
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        if (idx > 0) {
+          e.preventDefault();
+          walkToEra(PERSONA_ERAS[idx - 1].id);
+        }
+      } else if (e.key === 'Escape' && activeEra !== 'p1') {
+        walkToEra('p1');
       }
     };
 
@@ -107,91 +144,148 @@ export default function PersonaPortfolio() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeEra, walkToEra]);
 
-  const currentMeta = PERSONA_ERAS.find((e) => e.id === activeEra) ?? PERSONA_ERAS[0];
+  const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (document.querySelector('[role="dialog"]')) return;
+    if (Date.now() < walkLockUntilRef.current) return;
+    if (Math.abs(e.deltaY) < 18) return;
+
+    const el = stageScrollRef.current;
+    if (el && el.scrollHeight > el.clientHeight + 6) {
+      const atTop = el.scrollTop <= 4;
+      const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+      if (e.deltaY > 0 && !atBottom) return;
+      if (e.deltaY < 0 && !atTop) return;
+    }
+
+    const idx = PERSONA_ERAS.findIndex((item) => item.id === activeEra);
+    if (e.deltaY > 0 && idx < PERSONA_ERAS.length - 1) {
+      walkToEra(PERSONA_ERAS[idx + 1].id);
+    } else if (e.deltaY < 0 && idx > 0) {
+      walkToEra(PERSONA_ERAS[idx - 1].id);
+    }
+  };
+
+  const activeIndex = PERSONA_ERAS.findIndex((e) => e.id === activeEra);
+  const currentMeta = PERSONA_ERAS[activeIndex] ?? PERSONA_ERAS[0];
+  const scrollPercent = Math.round((activeIndex / (PERSONA_ERAS.length - 1)) * 100);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
+    <div
+      onWheel={handleStageWheel}
+      className="relative h-screen w-screen overflow-hidden select-none sm:select-auto"
+    >
       <PersonaBackdrop activeEra={activeEra} />
 
-      {/* Minimal Top-Left Era Pill + Return to On-Page Menu */}
-      <div className="fixed left-3 top-3 z-40 flex items-center gap-2 sm:left-5 sm:top-4">
-        <button
-          type="button"
-          onClick={() => walkToEra('p1')}
-          className={`flex items-center gap-2.5 px-3.5 py-1.5 backdrop-blur-md transition-all duration-500 hover:-translate-y-0.5 ${TOP_PILL_STYLES[activeEra]}`}
-        >
-          <span className="font-display text-base font-black italic tracking-wider">
-            {portfolioIdentity.monogram}
-          </span>
-          <span className="font-mono text-[0.65rem] font-bold uppercase tracking-widest opacity-90">
-            {currentMeta.gameLabel} · {currentMeta.locationName}
-          </span>
-        </button>
-
-        {activeEra !== 'p1' && (
+      {/* Top HUD Bar: Era Pill + Menu Return on Left, 5-Diamond Corridor Waypoints on Right */}
+      <header className="pointer-events-none fixed left-3 right-3 top-3 z-40 flex flex-wrap items-center justify-between gap-2 sm:left-5 sm:right-5 sm:top-4">
+        <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
             onClick={() => walkToEra('p1')}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 font-mono text-[0.65rem] font-extrabold uppercase tracking-wider backdrop-blur-md transition-all hover:-translate-y-0.5 ${TOP_PILL_STYLES[activeEra]}`}
+            className={`flex items-center gap-2.5 px-3.5 py-1.5 backdrop-blur-md transition-all duration-500 hover:-translate-y-0.5 ${TOP_PILL_STYLES[activeEra]}`}
           >
-            <FiArrowUp size={12} />
-            <span>MENU</span>
+            <span className="font-display text-base font-black italic tracking-wider">
+              {portfolioIdentity.monogram}
+            </span>
+            <span className="font-mono text-[0.65rem] font-bold uppercase tracking-widest opacity-90">
+              {currentMeta.gameLabel} · {currentMeta.locationName}
+            </span>
           </button>
-        )}
-      </div>
 
-      {/* Subtle Walking-Path Shimmer Pulse when traversing via menu/waypoints */}
-      <AnimatePresence>
-        {walkPulseKey > 0 && !prefersReducedMotion && (
-          <motion.div
-            key={walkPulseKey}
-            aria-hidden="true"
-            initial={{ y: '-100%', opacity: 0.45 }}
-            animate={{ y: '120%', opacity: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none fixed inset-x-0 top-0 z-30 h-32 bg-gradient-to-b from-transparent via-white/30 to-transparent"
-          />
-        )}
-      </AnimatePresence>
+          {activeEra !== 'p1' && (
+            <button
+              type="button"
+              onClick={() => walkToEra('p1')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 font-mono text-[0.65rem] font-extrabold uppercase tracking-wider backdrop-blur-md transition-all hover:-translate-y-0.5 ${TOP_PILL_STYLES[activeEra]}`}
+            >
+              <FiArrowUp size={12} />
+              <span>MENU</span>
+            </button>
+          )}
+        </div>
 
-      {/* Full-Width Centered Layout Over the 3D Walkway */}
-      <main className="relative z-10 pb-28">
-        <Era1Hero
-          activeEra={activeEra}
-          hoveredEra={hoveredEra}
-          onHoverEra={setHoveredEra}
-          onWalkToEra={walkToEra}
-          sfxEnabled={sfxEnabled}
-        />
-        <PathWaypointGate
-          fromNumeral="I"
-          targetEraId="p2"
-          activeEra={activeEra}
-          onWalkToEra={walkToEra}
-        />
-        <Era2Projects />
-        <PathWaypointGate
-          fromNumeral="II"
-          targetEraId="p3"
-          activeEra={activeEra}
-          onWalkToEra={walkToEra}
-        />
-        <Era3About />
-        <PathWaypointGate
-          fromNumeral="III"
-          targetEraId="p4"
-          activeEra={activeEra}
-          onWalkToEra={walkToEra}
-        />
-        <Era4Experience />
-        <PathWaypointGate
-          fromNumeral="IV"
-          targetEraId="p5"
-          activeEra={activeEra}
-          onWalkToEra={walkToEra}
-        />
-        <Era5Contact />
+        <nav
+          aria-label="3D Pathway Waypoints"
+          className="pointer-events-auto flex items-center gap-2"
+        >
+          {isWalking && (
+            <span
+              className={`hidden items-center gap-2 px-3 py-1 font-mono text-[0.62rem] font-extrabold uppercase tracking-widest backdrop-blur-md sm:inline-flex ${TOP_PILL_STYLES[activeEra]}`}
+            >
+              <span className="h-2 w-2 animate-ping rounded-full bg-current" />
+              <span>WALKING → {currentMeta.locationName}</span>
+            </span>
+          )}
+
+          <div
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 backdrop-blur-md transition-all duration-500 ${TOP_PILL_STYLES[activeEra]}`}
+          >
+            {PERSONA_ERAS.map((era, idx) => {
+              const isActive = era.id === activeEra;
+              return (
+                <button
+                  key={era.id}
+                  type="button"
+                  onClick={() => walkToEra(era.id)}
+                  aria-label={`Walk to Era ${era.numeral}: ${era.navLabel}`}
+                  aria-current={isActive ? 'step' : undefined}
+                  title={`[${idx + 1}] ${era.navLabel} · ${era.locationName}`}
+                  className={`group flex items-center gap-1.5 px-2 py-0.5 font-mono text-[0.65rem] font-extrabold tracking-wider transition-all ${
+                    isActive
+                      ? 'scale-105 opacity-100'
+                      : 'opacity-55 hover:opacity-95'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-2 w-2 rotate-45 border border-current transition-transform ${
+                      isActive ? 'scale-125 bg-current' : 'bg-transparent group-hover:scale-110'
+                    }`}
+                  />
+                  <span>{era.numeral}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </header>
+
+      {/* Locked 3D Perspective Stage */}
+      <main
+        className="relative z-10 h-full w-full"
+        style={{ perspective: '1200px' }}
+      >
+        <div
+          ref={stageScrollRef}
+          className="flex h-full w-full flex-col overflow-y-auto px-0 pb-24 pt-16"
+        >
+          <div className="my-auto w-full">
+            <AnimatePresence mode="wait" custom={{ direction, reduced: prefersReducedMotion }}>
+              <motion.div
+                key={activeEra}
+                custom={{ direction, reduced: prefersReducedMotion }}
+                variants={stageVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                className="w-full"
+              >
+                {activeEra === 'p1' && (
+                  <Era1Hero
+                    activeEra={activeEra}
+                    hoveredEra={hoveredEra}
+                    onHoverEra={setHoveredEra}
+                    onWalkToEra={walkToEra}
+                    sfxEnabled={sfxEnabled}
+                  />
+                )}
+                {activeEra === 'p2' && <Era2Projects onWalkToEra={walkToEra} />}
+                {activeEra === 'p3' && <Era3About />}
+                {activeEra === 'p4' && <Era4Experience />}
+                {activeEra === 'p5' && <Era5Contact onWalkToEra={walkToEra} />}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
       </main>
 
       <PersonaGameGuide

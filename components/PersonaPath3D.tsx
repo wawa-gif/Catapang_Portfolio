@@ -1,7 +1,22 @@
 'use client';
 
+import { EraId, PERSONA_ERAS } from '@/lib/portfolio-data';
 import { useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
+
+const ERA_Z: Record<EraId, number> = {
+  p1: 0,
+  p2: 120,
+  p3: 240,
+  p4: 360,
+  p5: 480,
+};
+
+const MILESTONE_GATES = PERSONA_ERAS.map((era, idx) => ({
+  z: idx * 120 + 22,
+  numeral: era.numeral,
+  hex: era.accentHex,
+}));
 
 interface RGB {
   r: number;
@@ -112,9 +127,16 @@ function samplePalette(eraFloat: number): WorldPalette {
   };
 }
 
-export default function PersonaPath3D() {
+export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const targetZRef = useRef<number>(ERA_Z[activeEra]);
+  const onEraSnapRef = useRef<(() => void) | null>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    targetZRef.current = ERA_Z[activeEra];
+    onEraSnapRef.current?.();
+  }, [activeEra]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -122,8 +144,8 @@ export default function PersonaPath3D() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const MAX_Z = 400;
-    const DRAW_DIST = 215;
+    const MAX_Z = 480;
+    const DRAW_DIST = 235;
     const PORTAL_STEP = 26;
     const TILE_STEP = 16;
 
@@ -131,8 +153,7 @@ export default function PersonaPath3D() {
     let height = 800;
     let rafId = 0;
 
-    let camZ = 0;
-    let targetZ = 0;
+    let camZ = targetZRef.current;
     let distanceWalked = 0;
     let targetYaw = 0;
     let targetPitch = 0;
@@ -147,15 +168,6 @@ export default function PersonaPath3D() {
       phase: i * 0.7,
     }));
 
-    const updateTargetScroll = () => {
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      targetZ = progress * MAX_Z;
-    };
-
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       width = Math.max(320, Math.floor(window.innerWidth));
@@ -163,7 +175,6 @@ export default function PersonaPath3D() {
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      updateTargetScroll();
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -173,33 +184,39 @@ export default function PersonaPath3D() {
     };
 
     resize();
-    camZ = targetZ;
 
     window.addEventListener('resize', resize);
-    window.addEventListener('scroll', updateTargetScroll, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const drawScene = (timeSec: number) => {
-      const vel = Math.abs(targetZ - camZ);
-      camZ += (targetZ - camZ) * (prefersReducedMotion ? 1 : 0.1);
-      distanceWalked += vel * 0.16;
+      const targetZ = targetZRef.current;
+      const diff = targetZ - camZ;
+      const step = prefersReducedMotion
+        ? diff
+        : Math.abs(diff) < 0.08
+          ? diff
+          : Math.max(-6.8, Math.min(6.8, diff * 0.095));
+      camZ += step;
+      const vel = Math.abs(step);
+      distanceWalked += vel * 0.22;
 
       yaw += (targetYaw - yaw) * 0.08;
       pitch += (targetPitch - pitch) * 0.08;
 
       const bobY = prefersReducedMotion
         ? 0
-        : Math.sin(distanceWalked * 0.42) * Math.min(vel * 0.45, 5.5);
+        : Math.sin(distanceWalked * 0.44) * Math.min(vel * 0.85, 6.5);
       const bobX = prefersReducedMotion
         ? 0
-        : Math.cos(distanceWalked * 0.21) * Math.min(vel * 0.22, 2.8);
+        : Math.cos(distanceWalked * 0.22) * Math.min(vel * 0.42, 3.2);
 
       const eraFloat = (camZ / MAX_Z) * 4;
       const pal = samplePalette(eraFloat);
 
       const vpX = width * 0.5 - yaw - bobX;
       const vpY = height * 0.46 - pitch + bobY;
-      const focal = Math.min(width, height) * 0.72;
+      const focalBoost = prefersReducedMotion ? 0 : Math.min(vel * 6.5, 48);
+      const focal = Math.min(width, height) * 0.72 + focalBoost;
 
       const project = (wx: number, wy: number, wz: number) => {
         const dz = wz - camZ;
@@ -368,6 +385,40 @@ export default function PersonaPath3D() {
         }
       }
 
+      // 4b. Glowing Era Milestone Gateways along Z
+      for (const gate of MILESTONE_GATES) {
+        const dz = gate.z - camZ;
+        if (dz <= 4 || dz >= DRAW_DIST) continue;
+        const fog = Math.max(0, Math.min(1, 1 - dz / DRAW_DIST));
+        const rgb = hexToRgb(gate.hex);
+
+        const gbl = project(-132, floorY, gate.z);
+        const gtl = project(-132, -106, gate.z);
+        const gtr = project(132, -106, gate.z);
+        const gbr = project(132, floorY, gate.z);
+
+        ctx.beginPath();
+        ctx.moveTo(gbl.x, gbl.y);
+        ctx.lineTo(gtl.x, gtl.y);
+        ctx.lineTo(gtr.x, gtr.y);
+        ctx.lineTo(gbr.x, gbr.y);
+        ctx.strokeStyle = rgba(rgb, fog * 0.88);
+        ctx.lineWidth = Math.max(1.8, fog * 5.2);
+        ctx.stroke();
+
+        // Top Portal Diamond Marker & Numeral
+        const badgeCenter = project(0, -106, gate.z);
+        const r = Math.max(4, (focal / dz) * 6.5);
+        ctx.beginPath();
+        ctx.moveTo(badgeCenter.x, badgeCenter.y - r);
+        ctx.lineTo(badgeCenter.x + r, badgeCenter.y);
+        ctx.lineTo(badgeCenter.x, badgeCenter.y + r);
+        ctx.lineTo(badgeCenter.x - r, badgeCenter.y);
+        ctx.closePath();
+        ctx.fillStyle = rgba(rgb, fog * 0.9);
+        ctx.fill();
+      }
+
       // 5. 3D Depth Particles Drifting Through Space
       for (const s of sparks) {
         const relZ = (((s.zOffset - (camZ % DRAW_DIST) - timeSec * 14) % DRAW_DIST) + DRAW_DIST) % DRAW_DIST;
@@ -388,16 +439,20 @@ export default function PersonaPath3D() {
 
     if (prefersReducedMotion) {
       drawScene(0);
-      const onScrollStatic = () => {
-        updateTargetScroll();
-        camZ = targetZ;
+      const snapAndDraw = () => {
+        camZ = targetZRef.current;
         drawScene(0);
       };
-      window.addEventListener('scroll', onScrollStatic, { passive: true });
+      onEraSnapRef.current = snapAndDraw;
+      const onResizeStatic = () => {
+        resize();
+        drawScene(0);
+      };
+      window.addEventListener('resize', onResizeStatic);
       return () => {
-        window.removeEventListener('scroll', onScrollStatic);
+        onEraSnapRef.current = null;
+        window.removeEventListener('resize', onResizeStatic);
         window.removeEventListener('resize', resize);
-        window.removeEventListener('scroll', updateTargetScroll);
         window.removeEventListener('pointermove', onPointerMove);
       };
     }
@@ -412,9 +467,9 @@ export default function PersonaPath3D() {
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      onEraSnapRef.current = null;
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('scroll', updateTargetScroll);
       window.removeEventListener('pointermove', onPointerMove);
     };
   }, [prefersReducedMotion]);

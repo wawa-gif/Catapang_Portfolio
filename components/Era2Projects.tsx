@@ -3,9 +3,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiX } from 'react-icons/fi';
-import { projects } from '@/lib/portfolio-data';
+import { EraId, projects } from '@/lib/portfolio-data';
 
-export default function Era2Projects() {
+export default function Era2Projects({
+  onWalkToEra,
+}: {
+  onWalkToEra?: (era: EraId) => void;
+}) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -35,14 +39,13 @@ export default function Era2Projects() {
   };
 
   return (
-    <section id="p2-projects" className="era-section-shell relative">
+    <section id="p2-projects" className="relative w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-10">
       <div className="mx-auto w-full max-w-6xl">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
-          className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#e6b84c]/40 pb-5"
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#e6b84c]/40 pb-4 sm:mb-8"
         >
           <div>
             <span className="inline-block border border-[#e6b84c] bg-[#c41e3a] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.25em] text-[#fff5e4]">
@@ -53,12 +56,13 @@ export default function Era2Projects() {
             </h2>
           </div>
 
-          <a
-            href="#p5-contact"
+          <button
+            type="button"
+            onClick={() => onWalkToEra?.('p5')}
             className="p2-bevel border border-[#e6b84c]/70 bg-[#1a0710]/90 px-5 py-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#e6b84c] transition hover:bg-[#e6b84c] hover:text-[#1a0710]"
           >
             REQUEST BRIEF →
-          </a>
+          </button>
         </motion.div>
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -66,9 +70,8 @@ export default function Era2Projects() {
             <motion.article
               key={project.id}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: idx * 0.08 }}
               className="p2-bevel group flex flex-col justify-between border-2 border-[#e6b84c]/55 bg-gradient-to-b from-[#230b1a]/95 to-[#12081c]/95 p-6 text-[#fff5e4] shadow-[6px_6px_0_#08030a] transition-all duration-200 hover:-translate-y-1 hover:border-[#e6b84c]"
             >
               <div>
@@ -210,13 +213,16 @@ export default function Era2Projects() {
                     </span>
                   ))}
                 </div>
-                <a
-                  href="#p5-contact"
-                  onClick={() => setSelectedIndex(null)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedIndex(null);
+                    onWalkToEra?.('p5');
+                  }}
                   className="p2-bevel bg-[#e6b84c] px-5 py-2 font-display text-base font-black uppercase tracking-wider text-[#1a0815]"
                 >
                   DISCUSS WORK →
-                </a>
+                </button>
               </div>
             </motion.div>
           </motion.div>

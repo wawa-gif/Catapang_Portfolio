@@ -3,9 +3,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
 import { FiArrowUp, FiCheck, FiCopy, FiExternalLink, FiMail } from 'react-icons/fi';
-import { portfolioIdentity } from '@/lib/portfolio-data';
+import { EraId, portfolioIdentity } from '@/lib/portfolio-data';
 
-export default function Era5Contact() {
+export default function Era5Contact({
+  onWalkToEra,
+}: {
+  onWalkToEra?: (era: EraId) => void;
+}) {
   const [copied, setCopied] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -20,14 +24,13 @@ export default function Era5Contact() {
   };
 
   return (
-    <footer id="p5-contact" className="era-section-shell relative pb-24">
+    <footer id="p5-contact" className="relative w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-10">
       <div className="mx-auto w-full max-w-6xl">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
-          className="mb-10"
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="mb-6 sm:mb-8"
         >
           <span className="p5-jagged-btn inline-block bg-[#08080a] px-4 py-1.5 font-mono text-[0.7rem] font-extrabold uppercase tracking-[0.26em] text-white shadow-[4px_4px_0_#ffffff]">
             ERA V // PERSONA 5 ROYAL · 2016 — CALLING CARD
@@ -41,10 +44,9 @@ export default function Era5Contact() {
           {/* Left: Calling Card Main Panel */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.55 }}
-            className="p5-jagged p5-slash-shadow border-[3px] border-white bg-[#08080a] p-7 text-white sm:p-10"
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+            className="p5-jagged p5-slash-shadow border-[3px] border-white bg-[#08080a] p-7 text-white sm:p-9"
           >
             <p className="font-mono text-xs font-bold uppercase tracking-[0.26em] text-[#ff3b4e]">
               TAKE YOUR TIME // DIRECT CONTACT
@@ -84,14 +86,15 @@ export default function Era5Contact() {
                 <FiExternalLink size={14} />
               </a>
 
-              <a
-                href="#p1-home"
-                aria-label="Back to Era I"
+              <button
+                type="button"
+                onClick={() => onWalkToEra?.('p1')}
+                aria-label="Walk back to Era I"
                 className="p5-jagged-btn inline-flex items-center gap-1.5 border border-white/40 px-3.5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-300 transition hover:border-white hover:text-white"
               >
                 <FiArrowUp size={14} />
                 <span>ERA I</span>
-              </a>
+              </button>
             </div>
 
             <AnimatePresence>
@@ -111,9 +114,8 @@ export default function Era5Contact() {
           {/* Right: Crisp White Calling Card Availability Plaque */}
           <motion.aside
             initial={prefersReducedMotion ? false : { opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.55, delay: 0.08 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
             className="p5-jagged p5-slash-shadow flex flex-col justify-between border-[3px] border-[#08080a] bg-white p-7 text-[#08080a] sm:p-8"
           >
             <div>

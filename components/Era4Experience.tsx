@@ -7,14 +7,13 @@ export default function Era4Experience() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section id="p4-experience" className="era-section-shell relative text-[#0a0a0c]">
+    <section id="p4-experience" className="relative w-full px-4 py-4 text-[#0a0a0c] sm:px-6 sm:py-6 lg:px-10">
       <div className="mx-auto w-full max-w-6xl">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
-          className="mb-10 border-b-4 border-[#0a0a0c] pb-5"
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="mb-6 border-b-4 border-[#0a0a0c] pb-4 sm:mb-8"
         >
           <div className="inline-flex items-center gap-2 border-2 border-[#0a0a0c] bg-[#0a0a0c] px-4 py-1 font-mono text-[0.7rem] font-extrabold uppercase tracking-[0.24em] text-[#ffe600]">
             <span>ERA IV // PERSONA 4 GOLDEN · 2008 — MIDNIGHT CHANNEL</span>
@@ -30,9 +29,8 @@ export default function Era4Experience() {
             <motion.article
               key={exp.organization}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: idx * 0.08 }}
               className="p4-card flex flex-col justify-between p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-8"
             >
               <div>

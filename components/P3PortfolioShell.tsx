@@ -74,7 +74,7 @@ export default function P3PortfolioShell() {
         <P3ContactFooter />
       </div>
 
-      {/* Bottom-Right P3R Command Prompt Bar (Screenshot 1 motif) */}
+      {/* Bottom-Right P3R Guide Bar (Screen 38/96) */}
       <aside
         aria-label="Command prompt guide"
         className="fixed bottom-4 right-5 z-30 hidden flex-col items-end gap-1.5 lg:flex"
@@ -83,12 +83,12 @@ export default function P3PortfolioShell() {
           <p className="font-display text-lg font-extrabold italic leading-none tracking-wide text-white drop-shadow-[2px_2px_0_var(--p3-black)]">
             {caption.title}
           </p>
-          <p className="font-mono text-[0.65rem] text-p3-muted">{caption.sub}</p>
+          <p className="font-mono text-[0.65rem] text-p3-muted">Guide // {caption.sub}</p>
         </div>
 
         <div className="flex items-center gap-3 font-mono text-[0.68rem] font-bold tracking-wider text-white drop-shadow-[1px_1px_0_var(--p3-black)]">
           <a href="#projects" className="inline-flex items-center gap-1.5 hover:text-p3-accent">
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white text-[0.6rem] font-black text-[var(--p3-black)]">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full border border-[var(--p3-black)] bg-white text-[0.6rem] font-black text-[var(--p3-black)]">
               A
             </span>
             <span>Projects</span>
@@ -98,7 +98,7 @@ export default function P3PortfolioShell() {
             onClick={() => setTheme(isDarkHour ? 'velvet' : 'dark-hour')}
             className="inline-flex items-center gap-1.5 hover:text-p3-accent"
           >
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--p3-crimson)] text-[0.6rem] font-black text-white">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full border border-[var(--p3-black)] bg-[var(--p3-crimson)] text-[0.6rem] font-black text-white">
               B
             </span>
             <span>{isDarkHour ? 'Velvet Mode' : 'Dark Hour'}</span>

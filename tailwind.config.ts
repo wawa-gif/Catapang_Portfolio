@@ -8,6 +8,7 @@ export default {
       fontFamily: {
         display: ['var(--font-display)', 'sans-serif'],
         sans: ['var(--font-sans)', 'sans-serif'],
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
         mono: ['var(--font-mono)', 'monospace'],
       },
       colors: {
@@ -16,7 +17,11 @@ export default {
         'p3-surface-2': 'var(--p3-surface-2)',
         'p3-primary': 'var(--p3-primary)',
         'p3-accent': 'var(--p3-accent)',
+        'p3-ice': 'var(--p3-ice)',
         'p3-crimson': 'var(--p3-crimson)',
+        'p3-magenta': 'var(--p3-magenta)',
+        'p3-gold': 'var(--p3-gold)',
+        'p3-green': 'var(--p3-green)',
         'p3-ink': 'var(--p3-ink)',
         'p3-muted': 'var(--p3-muted)',
         'p3-border': 'var(--p3-border)',

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { FiMenu, FiX } from 'react-icons/fi';
 import { navItems, portfolioIdentity } from '@/lib/portfolio-data';
 
-const STAGGER_OFFSETS = ['ml-0', 'ml-2', 'ml-4', 'ml-2', 'ml-0'];
+const STAGGER_OFFSETS = ['ml-0', 'ml-2', 'ml-4', 'ml-6', 'ml-8'];
 
 export default function P3Navigation({ activeSection }: { activeSection: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -33,17 +33,17 @@ export default function P3Navigation({ activeSection }: { activeSection: string 
 
   return (
     <>
-      {/* Desktop Left-Side Stacked Tilted P3R Command Menu (Screenshot 1) */}
+      {/* Desktop Left-Side Pause Menu Stack (Screen 38/96: -13° cascading tilt + white/magenta shard) */}
       <aside
         aria-label="Primary Persona 3 Reload navigation"
-        className="fixed left-4 top-5 z-40 hidden flex-col items-start lg:flex xl:left-16"
+        className="fixed left-4 top-5 z-40 hidden flex-col items-start lg:flex xl:left-20"
       >
-        {/* Crisp White Status Plate (echoing ¥ 22,450 wallet box) */}
+        {/* Crisp White Status Plate */}
         <a
           href="#home"
-          className="p3-white-box mb-6 block px-4 py-2 transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
+          className="p3-white-box mb-7 block px-4 py-2 transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
         >
-          <p className="font-mono text-sm font-extrabold tracking-wider leading-none">
+          <p className="font-mono text-sm font-extrabold leading-none tracking-wider">
             {portfolioIdentity.monogram} // PH
           </p>
           <p className="mt-1 font-mono text-[0.62rem] font-semibold tracking-wide opacity-80">
@@ -51,9 +51,9 @@ export default function P3Navigation({ activeSection }: { activeSection: string 
           </p>
         </a>
 
-        {/* Stacked Tilted Command List */}
+        {/* -13° Cascading Command Column */}
         <nav
-          className="flex -rotate-6 flex-col items-start gap-0.5"
+          className="flex -rotate-[13deg] flex-col items-start gap-0.5"
           onMouseLeave={() => setHoveredId(null)}
         >
           {navItems.map((item, idx) => {
@@ -65,26 +65,39 @@ export default function P3Navigation({ activeSection }: { activeSection: string 
                 onMouseEnter={() => setHoveredId(item.id)}
                 onFocus={() => setHoveredId(item.id)}
                 onBlur={() => setHoveredId(null)}
-                className={`group relative inline-flex items-center px-4 py-0.5 font-display text-[1.95rem] font-black italic uppercase leading-[1.05] tracking-tight transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)] ${
+                className={`group relative inline-flex items-center px-5 py-0.5 font-display text-[1.95rem] font-black italic uppercase leading-[1.02] tracking-tight transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)] ${
                   STAGGER_OFFSETS[idx] ?? ''
                 } ${isHighlighted ? 'z-10 scale-110' : 'hover:scale-105'}`}
               >
                 {isHighlighted && (
-                  <motion.span
-                    layoutId="p3-active-wedge"
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 480, damping: 32 }
-                    }
-                    className="p3-wedge absolute -inset-x-2 -inset-y-0.5 bg-[var(--p3-white)] shadow-[4px_4px_0px_var(--p3-black)]"
-                  />
+                  <>
+                    {/* Layer 1: Jagged Pink-Magenta / Crimson Accent Shard */}
+                    <motion.span
+                      layoutId="p3-active-shard"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 460, damping: 30 }
+                      }
+                      className="p3-shard-magenta absolute -inset-x-3 -inset-y-1 translate-x-1.5 translate-y-1 bg-[var(--p3-magenta)]"
+                    />
+                    {/* Layer 2: Crisp Skewed White Parallelogram */}
+                    <motion.span
+                      layoutId="p3-active-wedge"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 480, damping: 32 }
+                      }
+                      className="p3-wedge absolute -inset-x-2 -inset-y-0.5 bg-[var(--p3-white)]"
+                    />
+                  </>
                 )}
                 <span
                   className={`relative z-10 transition-colors ${
                     isHighlighted
-                      ? 'p3-slash-text text-[var(--p3-crimson)]'
-                      : 'text-[var(--p3-accent)] drop-shadow-[2px_2px_0_rgba(6,11,36,0.9)] group-hover:text-white'
+                      ? 'text-[var(--p3-black)]'
+                      : 'text-[var(--p3-ice)] drop-shadow-[2px_2px_0_rgba(5,8,15,0.9)] group-hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -129,7 +142,7 @@ export default function P3Navigation({ activeSection }: { activeSection: string 
               <p className="mb-3 border-b border-[var(--p3-border)] pb-2 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-p3-accent">
                 COMMAND // NAVIGATE
               </p>
-              <nav className="flex -rotate-3 flex-col gap-1.5" aria-label="Mobile navigation">
+              <nav className="flex -rotate-6 flex-col gap-1.5" aria-label="Mobile navigation">
                 {navItems.map((item) => {
                   const isActive = activeSection === item.id;
                   return (
@@ -139,8 +152,8 @@ export default function P3Navigation({ activeSection }: { activeSection: string 
                       onClick={() => setMobileOpen(false)}
                       className={`px-3 py-1 font-display text-2xl font-black italic uppercase tracking-tight transition ${
                         isActive
-                          ? 'p3-wedge p3-slash-text bg-[var(--p3-white)] text-[var(--p3-crimson)]'
-                          : 'text-[var(--p3-accent)] hover:text-white'
+                          ? 'p3-wedge bg-[var(--p3-white)] text-[var(--p3-black)]'
+                          : 'text-[var(--p3-ice)] hover:text-white'
                       }`}
                     >
                       {item.label}

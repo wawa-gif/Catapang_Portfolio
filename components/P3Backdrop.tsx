@@ -11,19 +11,19 @@ import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
 
 const BUBBLES = [
-  { id: 1, left: '16%', size: 10, duration: 15, delay: 0 },
-  { id: 2, left: '30%', size: 16, duration: 19, delay: 2.4 },
-  { id: 3, left: '48%', size: 8, duration: 14, delay: 4.8 },
-  { id: 4, left: '65%', size: 14, duration: 21, delay: 1.4 },
+  { id: 1, left: '14%', size: 10, duration: 15, delay: 0 },
+  { id: 2, left: '28%', size: 16, duration: 19, delay: 2.4 },
+  { id: 3, left: '46%', size: 8, duration: 14, delay: 4.8 },
+  { id: 4, left: '64%', size: 14, duration: 21, delay: 1.4 },
   { id: 5, left: '78%', size: 20, duration: 23, delay: 3.8 },
-  { id: 6, left: '89%', size: 11, duration: 16, delay: 0.7 },
+  { id: 6, left: '90%', size: 11, duration: 16, delay: 0.7 },
 ];
 
 const EDGE_LABELS: Record<string, string> = {
   home: 'MAIN',
-  projects: 'WORKS',
+  projects: 'COMPENDIUM',
   about: 'STATUS',
-  experience: 'LINKS',
+  experience: 'SOCIAL LINK',
   contact: 'SYSTEM',
 };
 
@@ -36,10 +36,10 @@ interface CameraPreset {
 
 const CAMERA_PRESETS: Record<string, CameraPreset> = {
   home: { x: '0%', y: '0%', scale: 1, rotate: 0 },
-  projects: { x: '-3%', y: '-2%', scale: 1.07, rotate: -1.4 },
-  about: { x: '2%', y: '-4%', scale: 1.12, rotate: 1.1 },
-  experience: { x: '-2%', y: '2%', scale: 1.05, rotate: -0.8 },
-  contact: { x: '1%', y: '1%', scale: 1.01, rotate: 0 },
+  projects: { x: '-2.5%', y: '-2%', scale: 1.08, rotate: -1.4 },
+  about: { x: '2%', y: '-3%', scale: 1.12, rotate: 1.1 },
+  experience: { x: '-2%', y: '2%', scale: 1.06, rotate: -0.9 },
+  contact: { x: '1%', y: '1%', scale: 1.02, rotate: 0 },
 };
 
 export default function P3Backdrop({ activeSection }: { activeSection: string }) {
@@ -94,39 +94,33 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[var(--p3-bg)] transition-colors duration-500"
     >
-      {/* Plane 1: Electric Royal-Blue Graphic Base + Sunlit Window Shafts */}
+      {/* Plane 1: Underwater Cobalt Base + Diagonal Sunlit Classroom Beams */}
       <div
         className="absolute inset-0 transition-opacity duration-500"
         style={{
           background:
-            'radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--p3-accent) 42%, transparent), transparent 46%), radial-gradient(circle at 38% 45%, color-mix(in srgb, var(--p3-bg-mid) 88%, transparent), transparent 65%), linear-gradient(155deg, var(--p3-bg-mid) 0%, var(--p3-bg) 48%, var(--p3-bg-deep) 100%)',
+            'radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--p3-ice) 40%, transparent), transparent 45%), radial-gradient(circle at 38% 45%, color-mix(in srgb, var(--p3-bg-mid) 90%, transparent), transparent 65%), linear-gradient(155deg, var(--p3-bg) 0%, var(--p3-bg-mid) 48%, var(--p3-bg-deep) 100%)',
         }}
       />
 
-      {/* Diagonal Classroom / Sunlit Shafts */}
+      {/* Diagonal Sunlit Shafts (Title Screen 2/96) */}
       <div
         className="absolute -left-[6%] top-[-15%] h-[135%] w-[24%] rotate-[18deg] opacity-15"
-        style={{
-          background:
-            'linear-gradient(180deg, var(--p3-accent), transparent 72%)',
-        }}
+        style={{ background: 'linear-gradient(180deg, var(--p3-accent), transparent 72%)' }}
       />
       <div
-        className="absolute left-[22%] top-[-15%] h-[135%] w-[16%] rotate-[18deg] opacity-10"
-        style={{
-          background:
-            'linear-gradient(180deg, var(--p3-white), transparent 65%)',
-        }}
+        className="absolute left-[24%] top-[-15%] h-[135%] w-[16%] rotate-[18deg] opacity-10"
+        style={{ background: 'linear-gradient(180deg, var(--p3-white), transparent 65%)' }}
       />
       <div
-        className="absolute right-[14%] top-[-18%] h-[140%] w-[22%] rotate-[18deg] opacity-18"
-        style={{
-          background:
-            'linear-gradient(180deg, var(--p3-accent), transparent 76%)',
-        }}
+        className="absolute right-[14%] top-[-18%] h-[140%] w-[22%] rotate-[18deg] opacity-20"
+        style={{ background: 'linear-gradient(180deg, var(--p3-accent), transparent 76%)' }}
       />
 
-      {/* Subtle architectural perspective lines */}
+      {/* Subtle Halftone Band (Character Status 44/96) */}
+      <div className="p3-halftone absolute inset-y-0 right-0 w-1/2 opacity-40" />
+
+      {/* Architectural Perspective Grid */}
       <div
         className="absolute inset-0 opacity-[0.1]"
         style={{
@@ -136,7 +130,15 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
         }}
       />
 
-      {/* Top-Right Shimmering Cyan Water Surface Caustics (Screenshot 1 motif) */}
+      {/* Oversized Low-Contrast Outlined Background Watermark */}
+      <div className="p3-hollow-stroke absolute -right-10 top-[20%] hidden -rotate-12 select-none font-display text-[9.5rem] font-black italic leading-none tracking-tighter opacity-[0.07] lg:block">
+        DAWN OF A NEW TALE
+      </div>
+      <div className="absolute bottom-[8%] left-[12%] hidden -rotate-6 select-none font-display text-[8rem] font-black italic leading-none tracking-tighter text-white/[0.04] lg:block">
+        MEMENTO MORI
+      </div>
+
+      {/* Top-Right Shimmering Cyan Water Surface Caustics (Pause Menu 38/96) */}
       <motion.div
         animate={prefersReducedMotion ? undefined : { y: [0, -6, 0], x: [0, 8, 0] }}
         transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
@@ -146,7 +148,7 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
           <defs>
             <linearGradient id="p3-water-glow" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="var(--p3-accent)" stopOpacity="0.1" />
-              <stop offset="55%" stopColor="var(--p3-accent)" stopOpacity="0.72" />
+              <stop offset="55%" stopColor="var(--p3-ice)" stopOpacity="0.72" />
               <stop offset="100%" stopColor="var(--p3-white)" stopOpacity="0.92" />
             </linearGradient>
           </defs>
@@ -162,7 +164,7 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
         </svg>
       </motion.div>
 
-      {/* Plane 2: Dynamic SVG Pop-Art Silhouettes (Zero AI Art) */}
+      {/* Plane 2: Abstract Shattered Prism Shards & Upright Arcana Tarot Wireframes */}
       <motion.div
         animate={
           prefersReducedMotion
@@ -181,149 +183,120 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
           style={prefersReducedMotion ? undefined : { x: smoothX, y: smoothY }}
           className="relative h-full w-full"
         >
-          {/* Title-Screen Style Background Cyan Silhouettes with Crimson Armband Pops (Right/Center-Right) */}
           <svg
             viewBox="0 0 1440 900"
             preserveAspectRatio="xMidYMid slice"
-            className="absolute inset-0 h-full w-full opacity-45 sm:opacity-60"
+            className="h-full w-full"
           >
-            {/* Distant Classroom / Horizon Desk Geometry */}
-            <g stroke="var(--p3-accent)" strokeOpacity="0.24" strokeWidth="2" fill="none">
-              <polygon points="480,520 740,460 880,530 620,600" />
-              <polygon points="820,560 1180,490 1320,585 960,665" />
-              <line x1="620" y1="600" x2="620" y2="790" />
-              <line x1="880" y1="530" x2="880" y2="710" />
-              <line x1="960" y1="665" x2="960" y2="860" />
+            {/* Jagged White + Crimson Shattered Shard Cluster (Party Status 43/96 & Pause 38/96) */}
+            <g opacity="0.22">
+              <polygon
+                points="1020,110 1320,40 1245,355 965,270"
+                fill="none"
+                stroke="var(--p3-white)"
+                strokeWidth="2.5"
+              />
+              <polygon
+                points="1080,145 1295,85 1265,195"
+                fill="var(--p3-accent)"
+                fillOpacity="0.35"
+              />
+              <polygon
+                points="940,260 1165,210 1120,255 925,295"
+                fill="var(--p3-magenta)"
+                fillOpacity="0.55"
+              />
             </g>
 
-            {/* Background Silhouette 1 (Distant Standing Figure) */}
-            <g transform="translate(880, 290)" opacity="0.58">
-              <circle cx="38" cy="28" r="18" fill="var(--p3-accent)" />
-              <path
-                d="M16,52 C26,46 52,46 62,54 L76,120 L64,124 L58,185 L44,185 L42,130 L34,130 L30,185 L16,185 L14,120 Z"
-                fill="var(--p3-accent)"
+            {/* Upright Glowing Arcana Tarot Wireframe Cards (Social Links 71/96) */}
+            <g transform="translate(1110, 420) rotate(-11)" opacity="0.34">
+              <rect
+                x="0"
+                y="0"
+                width="176"
+                height="268"
+                fill="var(--p3-bg-deep)"
+                fillOpacity="0.55"
+                stroke="var(--p3-ice)"
+                strokeWidth="2.5"
               />
-              {/* Crimson Armband */}
-              <polygon points="56,66 72,62 74,77 58,80" fill="var(--p3-crimson)" />
+              <rect
+                x="12"
+                y="12"
+                width="152"
+                height="244"
+                fill="none"
+                stroke="var(--p3-crimson)"
+                strokeWidth="1.5"
+              />
+              <polygon
+                points="88,48 134,134 88,220 42,134"
+                fill="none"
+                stroke="var(--p3-accent)"
+                strokeWidth="2"
+              />
+              <circle
+                cx="88"
+                cy="134"
+                r="28"
+                fill="none"
+                stroke="var(--p3-gold)"
+                strokeWidth="1.8"
+              />
+              <circle cx="88" cy="134" r="7" fill="var(--p3-crimson)" />
             </g>
 
-            {/* Primary Standing Protagonist Silhouette (Leaning forward with Crimson SEES-style Armband) */}
-            <g transform="translate(1035, 315)">
-              {/* Head & Swept Hair */}
-              <path
-                d="M52,18 C68,6 92,10 100,26 C106,38 98,54 88,60 C72,64 56,56 50,42 C42,40 42,26 52,18 Z"
-                fill="var(--p3-accent)"
+            {/* Secondary Offset Prism Shard + Diagonal Slash Lines */}
+            <g opacity="0.28">
+              <line
+                x1="340"
+                y1="-40"
+                x2="130"
+                y2="940"
+                stroke="var(--p3-accent)"
+                strokeWidth="2"
               />
-              <polygon points="48,24 32,32 50,36" fill="var(--p3-accent)" />
-              {/* Leaning Torso & Jacket */}
-              <path
-                d="M54,60 L96,64 L132,124 L112,216 L58,214 L38,148 Z"
-                fill="var(--p3-accent)"
+              <line
+                x1="358"
+                y1="-40"
+                x2="148"
+                y2="940"
+                stroke="var(--p3-white)"
+                strokeOpacity="0.5"
+                strokeWidth="1"
               />
-              {/* Trailing Coat Tail */}
-              <polygon points="44,162 12,248 56,226" fill="var(--p3-accent)" fillOpacity="0.85" />
-              {/* Legs */}
-              <polygon points="62,212 86,214 68,365 44,362" fill="var(--p3-accent)" />
-              <polygon points="90,214 114,214 128,365 104,365" fill="var(--p3-accent)" />
-              {/* Iconic Crimson Armband */}
-              <polygon points="94,88 119,98 114,120 88,110" fill="var(--p3-crimson)" />
-            </g>
-
-            {/* Secondary Foreground-Right Silhouette */}
-            <g transform="translate(1255, 355)" opacity="0.72">
-              <circle cx="34" cy="24" r="17" fill="var(--p3-accent)" />
-              <path
-                d="M14,48 C28,42 46,44 58,52 L70,136 L58,236 L14,236 L4,132 Z"
-                fill="var(--p3-accent)"
+              <polygon
+                points="210,640 420,585 375,755 180,790"
+                fill="none"
+                stroke="var(--p3-crimson)"
+                strokeWidth="2"
               />
-              <polygon points="10,72 28,68 30,84 12,88" fill="var(--p3-crimson)" />
+              <polygon
+                points="1260,650 1450,595 1420,820 1210,855"
+                fill="var(--p3-primary)"
+                fillOpacity="0.45"
+                stroke="var(--p3-accent)"
+                strokeWidth="1.5"
+              />
             </g>
           </svg>
-
-          {/* Left/Mid Stark 3-Tone Pop-Art Graphic Plunge Silhouette (Screenshot 1 motif) */}
-          <motion.div
-            animate={prefersReducedMotion ? undefined : { y: [0, -8, 0] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute inset-y-0 left-0 w-[460px] opacity-95 sm:w-[540px]"
-          >
-            <svg viewBox="0 0 540 900" preserveAspectRatio="xMinYMid slice" className="h-full w-full">
-              {/* Sweeping Diagonal Coat / Body Cutout */}
-              <path
-                d="M170,-10 L315,-10 L195,290 L245,425 L165,575 L70,565 L125,365 Z"
-                fill="var(--p3-white)"
-                stroke="var(--p3-black)"
-                strokeWidth="5"
-              />
-              {/* Flowing Cyan Ribbon / Shadow Accent */}
-              <path
-                d="M278,-10 L306,-10 L205,245 L178,235 Z"
-                fill="var(--p3-accent)"
-              />
-              {/* Stark Black Ink Ribbons */}
-              <path
-                d="M150,82 C132,145 162,195 144,265 C158,215 186,162 178,96 Z"
-                fill="var(--p3-black)"
-              />
-              <path
-                d="M186,96 C174,158 202,212 184,274 C198,225 224,172 212,110 Z"
-                fill="var(--p3-black)"
-              />
-              {/* Angled Stylized Head & Flowing Blue Hair */}
-              <g transform="translate(36, 470) rotate(-18)">
-                {/* Vibrant Cyan Hair Mass */}
-                <path
-                  d="M20,115 C-10,165 -15,240 24,295 L64,255 L82,292 L120,238 L156,264 L165,175 L120,90 Z"
-                  fill="var(--p3-accent)"
-                  stroke="var(--p3-black)"
-                  strokeWidth="4"
-                />
-                {/* Deep Cobalt Hair Shadow */}
-                <path
-                  d="M18,170 L64,242 L42,272 L6,230 Z"
-                  fill="var(--p3-bg)"
-                />
-                {/* Stark White Profile Face */}
-                <path
-                  d="M58,88 L154,102 L166,188 C142,226 102,238 68,215 C52,182 48,132 58,88 Z"
-                  fill="var(--p3-white)"
-                  stroke="var(--p3-black)"
-                  strokeWidth="4.5"
-                />
-                {/* Crisp P3 Eye & Rim Accent */}
-                <ellipse cx="102" cy="176" rx="14" ry="8" fill="var(--p3-black)" />
-                <ellipse cx="103" cy="176" rx="6" ry="5" fill="var(--p3-accent)" />
-                {/* Sleek White Headphones */}
-                <ellipse
-                  cx="178"
-                  cy="148"
-                  rx="22"
-                  ry="32"
-                  fill="var(--p3-white)"
-                  stroke="var(--p3-black)"
-                  strokeWidth="4"
-                />
-                <ellipse
-                  cx="178"
-                  cy="148"
-                  rx="10"
-                  ry="16"
-                  fill="var(--p3-bg-deep)"
-                />
-              </g>
-            </svg>
-          </motion.div>
         </motion.div>
       </motion.div>
 
-      {/* Far-Left Stark White Graphic Edge Bar with Massive Cropped Black Text */}
-      <div className="fixed inset-y-0 left-0 hidden w-12 overflow-hidden border-r-[3px] border-[var(--p3-black)] bg-[var(--p3-white)] xl:block">
+      {/* Steep ~62° Diagonal Stark White Left Cutout Edge Strip (Pause 38/96 & Status 44/96) */}
+      <div className="fixed inset-y-0 left-0 hidden w-20 overflow-hidden xl:block">
         <div
-          key={edgeLabel}
-          className="flex h-full items-center justify-center"
-        >
+          className="absolute inset-y-0 left-0 w-20 bg-[var(--p3-white)]"
+          style={{ clipPath: 'polygon(0 0, 100% 0, 62% 100%, 0 100%)' }}
+        />
+        <div
+          className="absolute inset-y-0 left-0 w-[3px] bg-[var(--p3-crimson)]"
+          style={{ transform: 'translateX(60px) rotate(2.4deg)' }}
+        />
+        <div key={edgeLabel} className="relative z-10 flex h-full items-center justify-start pl-1">
           <span
-            className="select-none whitespace-nowrap font-display text-[8.5rem] font-black italic uppercase leading-none tracking-tighter text-[var(--p3-black)]"
-            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg) translateX(18px)' }}
+            className="select-none whitespace-nowrap font-display text-[6.5rem] font-black italic uppercase leading-none tracking-tighter text-[var(--p3-black)]"
+            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg) translateX(6px)' }}
           >
             {edgeLabel}
           </span>
@@ -335,7 +308,7 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
         BUBBLES.map((bubble) => (
           <motion.span
             key={bubble.id}
-            className="absolute -bottom-10 rounded-full border border-[var(--p3-accent)]/50 bg-[var(--p3-accent)]/15"
+            className="absolute -bottom-10 rounded-full border border-[var(--p3-ice)]/50 bg-[var(--p3-accent)]/15"
             style={{
               left: bubble.left,
               width: bubble.size,
@@ -355,7 +328,7 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
           />
         ))}
 
-      {/* Dark Hour scanline & atmospheric vignette overlay */}
+      {/* Dark Hour Scanline & Vignette Overlay */}
       <div
         className={`p3-dark-hour-scanlines absolute inset-0 transition-opacity duration-500 ${
           isDarkHour ? 'opacity-100' : 'opacity-0'
@@ -371,7 +344,7 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
         }}
       />
 
-      {/* Diagonal theme transition flash */}
+      {/* Diagonal Theme Transition Flash */}
       <AnimatePresence>
         {sweepKey > 0 && !prefersReducedMotion && (
           <motion.div
@@ -382,8 +355,7 @@ export default function P3Backdrop({ activeSection }: { activeSection: string })
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-y-0 left-0 w-1/2 -skew-x-12"
             style={{
-              background:
-                'linear-gradient(90deg, transparent, var(--p3-white), transparent)',
+              background: 'linear-gradient(90deg, transparent, var(--p3-white), transparent)',
             }}
           />
         )}

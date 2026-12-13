@@ -38,7 +38,13 @@ function ArcanaGlyph({ id }: { id: string }) {
   );
 }
 
-export default function P3Projects() {
+export default function P3Projects({
+  compact = false,
+  onDiscuss,
+}: {
+  compact?: boolean;
+  onDiscuss?: () => void;
+}) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -47,7 +53,10 @@ export default function P3Projects() {
   useEffect(() => {
     if (selectedIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedIndex(null);
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setSelectedIndex(null);
+      }
       if (e.key === 'ArrowRight') {
         setSelectedIndex((prev) => (prev === null ? 0 : (prev + 1) % projects.length));
       }
@@ -57,8 +66,8 @@ export default function P3Projects() {
         );
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [selectedIndex]);
 
   const cycleProject = (delta: number) => {
@@ -68,53 +77,46 @@ export default function P3Projects() {
   };
 
   return (
-    <section id="projects" className="p3-section-shell relative">
-      <div className="mx-auto w-full max-w-6xl">
-        {/* Section Header */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--p3-border)] pb-5"
-        >
+    <section id="projects" className={compact ? 'relative py-2' : 'p3-section-shell relative'}>
+      <div className="mx-auto w-full max-w-5xl">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--p3-border)] pb-4">
           <div>
             <span className="p3-clip-slant-both inline-block bg-[var(--p3-crimson)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white shadow-[3px_3px_0_var(--p3-black)]">
               01 // COMPENDIUM
             </span>
-            <h2 className="p3-outline-title mt-3 font-display text-4xl font-black italic uppercase tracking-tight text-white sm:text-5xl">
+            <h2 className="p3-outline-title mt-2.5 font-display text-4xl font-black italic uppercase tracking-tight text-white sm:text-5xl">
               FEATURED PROJECTS
             </h2>
           </div>
 
-          <a
-            href="#contact"
-            className="p3-clip-slant-both border border-[var(--p3-border)] bg-[var(--p3-surface)] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.22em] text-white transition hover:border-[var(--p3-white)] hover:text-p3-accent"
-          >
-            REQUEST BRIEF →
-          </a>
-        </motion.div>
+          {onDiscuss && (
+            <button
+              type="button"
+              onClick={onDiscuss}
+              className="p3-clip-slant-both border border-[var(--p3-border)] bg-[var(--p3-surface)] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.22em] text-white transition hover:border-[var(--p3-white)] hover:text-p3-accent"
+            >
+              REQUEST BRIEF →
+            </button>
+          )}
+        </div>
 
-        {/* Persona Stock Style Cards: Dark Navy -> Crisp White with Crimson Top/Right Border on Hover */}
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, index) => (
             <motion.article
               key={project.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={prefersReducedMotion ? undefined : { y: -6 }}
-              className="p3-clip-card group relative flex flex-col justify-between overflow-hidden border border-[var(--p3-border)] bg-[var(--p3-surface)] p-6 text-white shadow-[6px_6px_0_var(--p3-shadow)] backdrop-blur-md transition-all duration-200 hover:border-r-4 hover:border-t-4 hover:border-r-[var(--p3-crimson)] hover:border-t-[var(--p3-crimson)] hover:bg-[var(--p3-white)] hover:text-[var(--p3-black)] sm:p-7"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={prefersReducedMotion ? undefined : { y: -5 }}
+              className="p3-clip-card group relative flex flex-col justify-between overflow-hidden border border-[var(--p3-border)] bg-[var(--p3-surface)] p-5 text-white shadow-[6px_6px_0_var(--p3-shadow)] backdrop-blur-md transition-all duration-200 hover:border-r-4 hover:border-t-4 hover:border-r-[var(--p3-crimson)] hover:border-t-[var(--p3-crimson)] hover:bg-[var(--p3-white)] hover:text-[var(--p3-black)] sm:p-6"
             >
               <div>
-                {/* Solid Black Sub-Pill + Arcana Glyph (Persona Stock 39/96) */}
-                <div className="flex items-start justify-between gap-3 border-b border-[var(--p3-border)] pb-4 group-hover:border-[var(--p3-black)]/20">
+                <div className="flex items-start justify-between gap-3 border-b border-[var(--p3-border)] pb-3.5 group-hover:border-[var(--p3-black)]/20">
                   <div>
                     <span className="inline-block bg-[var(--p3-black)] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.22em] text-[var(--p3-accent)] group-hover:text-white">
                       {project.arcanaNumber} // {project.arcanaName}
                     </span>
-                    <div className="mt-2 flex items-center gap-2 font-mono text-xs text-p3-muted group-hover:text-[var(--p3-black)]/75">
+                    <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-p3-muted group-hover:text-[var(--p3-black)]/75">
                       <span>{project.category}</span>
                       <span>·</span>
                       <span>{project.year}</span>
@@ -125,16 +127,15 @@ export default function P3Projects() {
                   </div>
                 </div>
 
-                {/* Title & Summary */}
-                <h3 className="mt-5 font-display text-3xl font-black italic uppercase tracking-tight">
+                <h3 className="mt-4 font-display text-3xl font-black italic uppercase tracking-tight">
                   {project.title}
                 </h3>
-                <p className="mt-3 font-serif text-sm leading-relaxed text-p3-muted group-hover:text-[var(--p3-black)]/85">
+                <p className="mt-2.5 font-serif text-sm leading-relaxed text-p3-muted group-hover:text-[var(--p3-black)]/85">
                   {project.summary}
                 </p>
               </div>
 
-              <div className="mt-6">
+              <div className="mt-5">
                 <div className="flex flex-wrap gap-1.5">
                   {project.tags.map((tag) => (
                     <span
@@ -149,7 +150,7 @@ export default function P3Projects() {
                 <button
                   type="button"
                   onClick={() => setSelectedIndex(index)}
-                  className="p3-wedge mt-5 flex w-full items-center justify-between bg-[var(--p3-primary)] px-5 py-2.5 font-display text-base font-extrabold italic uppercase tracking-wider text-white shadow-[3px_3px_0_var(--p3-black)] transition group-hover:bg-[var(--p3-crimson)] group-hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
+                  className="p3-wedge mt-4 flex w-full items-center justify-between bg-[var(--p3-primary)] px-5 py-2 font-display text-base font-extrabold italic uppercase tracking-wider text-white shadow-[3px_3px_0_var(--p3-black)] transition group-hover:bg-[var(--p3-crimson)] group-hover:text-white"
                 >
                   <span>INSPECT RECORD</span>
                   <FiArrowUpRight size={17} />
@@ -160,7 +161,7 @@ export default function P3Projects() {
         </div>
       </div>
 
-      {/* Persona Lore Compendium Modal (Screen 42/96 with < PREV / NEXT > Shoulder Badges) */}
+      {/* Persona Lore Compendium Modal */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
@@ -181,7 +182,6 @@ export default function P3Projects() {
               onClick={(e) => e.stopPropagation()}
               className="p3-panel p3-clip-card relative w-full max-w-xl border-r-4 border-t-4 border-r-[var(--p3-crimson)] border-t-[var(--p3-crimson)] p-6 sm:p-8"
             >
-              {/* Shoulder Button Cycling Bar (< PREV // NEXT >) */}
               <div className="mb-4 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <button
@@ -206,7 +206,7 @@ export default function P3Projects() {
                   type="button"
                   onClick={() => setSelectedIndex(null)}
                   aria-label="Close project details"
-                  className="border border-[var(--p3-border)] bg-black/40 p-2 text-white transition hover:border-[var(--p3-white)] hover:text-p3-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--p3-accent)]"
+                  className="border border-[var(--p3-border)] bg-black/40 p-2 text-white transition hover:border-[var(--p3-white)] hover:text-p3-accent"
                 >
                   <FiX size={18} />
                 </button>
@@ -259,13 +259,16 @@ export default function P3Projects() {
                     </span>
                   ))}
                 </div>
-                <a
-                  href="#contact"
-                  onClick={() => setSelectedIndex(null)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedIndex(null);
+                    onDiscuss?.();
+                  }}
                   className="p3-wedge bg-[var(--p3-white)] px-6 py-2 font-display text-base font-black italic uppercase tracking-wider text-[var(--p3-crimson)] shadow-[3px_3px_0_var(--p3-black)]"
                 >
                   DISCUSS WORK →
-                </a>
+                </button>
               </div>
             </motion.div>
           </motion.div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FiArrowUp } from 'react-icons/fi';
 import { EraId, PERSONA_ERAS, portfolioIdentity } from '@/lib/portfolio-data';
@@ -19,41 +19,6 @@ const TOP_PILL_STYLES: Record<EraId, string> = {
   p3: 'p3-clip-slant-both border border-[#2ceeff]/60 bg-[#04158a]/90 text-white shadow-[4px_4px_0_#040712]',
   p4: 'border-[3px] border-[#0a0a0c] bg-[#ffe600]/95 text-[#0a0a0c] shadow-[4px_4px_0_#0a0a0c]',
   p5: 'p5-jagged-btn border-2 border-white bg-[#08080a]/95 text-white shadow-[4px_4px_0_#e60012]',
-};
-
-const stageVariants: Variants = {
-  enter: ({ direction, reduced }: { direction: number; reduced: boolean }) =>
-    reduced
-      ? { opacity: 0 }
-      : {
-          opacity: 0,
-          scale: direction >= 0 ? 0.78 : 1.14,
-          y: direction >= 0 ? 18 : -18,
-          filter: 'blur(8px)',
-        },
-  center: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: {
-      duration: 0.42,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-  exit: ({ direction, reduced }: { direction: number; reduced: boolean }) =>
-    reduced
-      ? { opacity: 0, transition: { duration: 0.16 } }
-      : {
-          opacity: 0,
-          scale: direction >= 0 ? 1.14 : 0.78,
-          y: direction >= 0 ? -16 : 16,
-          filter: 'blur(6px)',
-          transition: {
-            duration: 0.28,
-            ease: [0.4, 0, 1, 1],
-          },
-        },
 };
 
 export default function PersonaPortfolio() {
@@ -256,17 +221,44 @@ export default function PersonaPortfolio() {
       >
         <div
           ref={stageScrollRef}
-          className="flex h-full w-full flex-col overflow-y-auto px-0 pb-24 pt-16"
+          className="flex h-full w-full flex-col overflow-y-auto overflow-x-hidden px-0 pb-24 pt-16"
         >
-          <div className="my-auto w-full">
-            <AnimatePresence mode="wait" custom={{ direction, reduced: prefersReducedMotion }}>
+          <div className="relative my-auto w-full">
+            <AnimatePresence initial={false} mode="popLayout">
               <motion.div
                 key={activeEra}
-                custom={{ direction, reduced: prefersReducedMotion }}
-                variants={stageVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0,
+                        scale: direction >= 0 ? 0.86 : 1.12,
+                        y: direction >= 0 ? 22 : -22,
+                      }
+                }
+                animate={{
+                  opacity: 1,
+                  scale: 1,
+                  y: 0,
+                  transition: {
+                    duration: prefersReducedMotion ? 0.15 : 0.36,
+                    ease: [0.22, 1, 0.36, 1],
+                  },
+                }}
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0, pointerEvents: 'none', transition: { duration: 0.12 } }
+                    : {
+                        opacity: 0,
+                        scale: direction >= 0 ? 1.12 : 0.86,
+                        y: direction >= 0 ? -18 : 18,
+                        pointerEvents: 'none',
+                        transition: {
+                          duration: 0.22,
+                          ease: [0.4, 0, 1, 1],
+                        },
+                      }
+                }
                 className="w-full"
               >
                 {activeEra === 'p1' && (

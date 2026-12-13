@@ -156,13 +156,8 @@ export default function Era1Hero({
                     }`}
                   >
                     {isHighlighted && (
-                      <motion.span
-                        layoutId="onpage-menu-cursor"
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0 }
-                            : { type: 'spring', stiffness: 480, damping: 32 }
-                        }
+                      <span
+                        aria-hidden="true"
                         className="pointer-events-none absolute inset-0 border-2 border-[#f4f7ff] bg-[#38f2c8] shadow-[4px_4px_0_#04030c]"
                       />
                     )}

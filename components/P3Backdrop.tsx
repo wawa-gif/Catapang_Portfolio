@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import {
   AnimatePresence,
   motion,
@@ -9,7 +10,9 @@ import {
 } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
-import menuLeftArt from '@/public/p3-menu-left.png';
+import { P3_BASE_PATH } from '@/lib/p3-sfx';
+
+const P3Makoto3D = dynamic(() => import('./P3Makoto3D'), { ssr: false });
 
 export default function P3Backdrop({
   activeView,
@@ -64,7 +67,7 @@ export default function P3Backdrop({
   const isDarkHour = mounted && resolvedTheme === 'dark-hour';
   const isMenu = activeView === 'menu';
 
-  // Animated Sinusoidal Underwater Shader Canvas (inspired by Ultipuk background_pause_ui)
+  // Animated Sinusoidal Underwater Shader Canvas (Ultipuk background_pause_ui)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -102,7 +105,6 @@ export default function P3Backdrop({
       const waveColor2 = isDarkHour ? 'rgba(198, 255, 0, 0.06)' : 'rgba(138, 248, 255, 0.09)';
       const rippleStroke = isDarkHour ? 'rgba(0, 255, 51, 0.22)' : 'rgba(138, 248, 255, 0.24)';
 
-      // Sinusoidal underwater light bands
       for (let band = 0; band < 4; band++) {
         ctx.beginPath();
         const baseY = height * (0.22 + band * 0.19);
@@ -124,7 +126,6 @@ export default function P3Backdrop({
         ctx.fill();
       }
 
-      // Dual expanding caustic ripples in upper-right ocean ceiling
       const rx = width * 0.78;
       const ry = height * 0.12;
       for (let rIdx = 0; rIdx < 3; rIdx++) {
@@ -140,7 +141,6 @@ export default function P3Backdrop({
       }
       ctx.globalAlpha = 1;
 
-      // Drifting underwater bubbles
       for (const b of bubbles) {
         const yNorm = ((b.y - timeSec * b.speed) % 1 + 1) % 1;
         const bx = b.x * width + Math.sin(timeSec * 1.4 + b.phase) * 14;
@@ -194,6 +194,28 @@ export default function P3Backdrop({
       {/* Animated Sinusoidal Underwater Shader Canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
+      {/* Real Ultipuk Caustic Masks (caustic_1_mask.png + caustic_2_mask.png) */}
+      <motion.img
+        src={`${P3_BASE_PATH}/p3/textures/caustic_1_mask.png`}
+        alt=""
+        animate={prefersReducedMotion ? undefined : { y: [0, -10, 0], opacity: [0.22, 0.34, 0.22] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute inset-0 h-full w-full select-none object-cover mix-blend-screen"
+        style={{
+          filter: isDarkHour ? 'hue-rotate(-78deg) saturate(1.4)' : 'hue-rotate(10deg)',
+        }}
+      />
+      <motion.img
+        src={`${P3_BASE_PATH}/p3/textures/caustic_2_mask.png`}
+        alt=""
+        animate={prefersReducedMotion ? undefined : { x: [0, 14, 0], y: [0, -8, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute right-[-6%] top-[-6%] h-[58vh] w-[58vw] select-none object-contain object-right-top opacity-45 mix-blend-screen"
+        style={{
+          filter: isDarkHour ? 'hue-rotate(-78deg) saturate(1.4)' : 'none',
+        }}
+      />
+
       {/* Faint Distant Shrine / Tartarus Arch Geometry */}
       <motion.div
         style={prefersReducedMotion ? undefined : { x: smoothX, y: smoothY }}
@@ -217,79 +239,41 @@ export default function P3Backdrop({
         </svg>
       </motion.div>
 
-      {/* Top-Right Shimmering Cyan Water Surface Ripples */}
+      {/* Stark-White Left Edge Cutout Strip with Live 01..07 / MAIN Typography (Ultipuk main_menu_pause_ui.tscn) */}
       <motion.div
-        animate={prefersReducedMotion ? undefined : { y: [0, -5, 0], x: [0, 7, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute right-[-3%] top-[-2%] h-52 w-[68%] opacity-90 sm:h-64 lg:w-[58%]"
-      >
-        <svg viewBox="0 0 800 300" preserveAspectRatio="none" className="h-full w-full">
-          <defs>
-            <linearGradient id="p3-ocean-top" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="var(--p3-accent)" stopOpacity="0.06" />
-              <stop offset="48%" stopColor="var(--p3-ice)" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="var(--p3-white)" stopOpacity="0.95" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M120,0 L800,0 L800,195 C730,170 688,188 632,150 C572,110 524,146 462,114 C398,82 344,102 285,58 C236,24 185,28 120,0 Z"
-            fill="url(#p3-ocean-top)"
-          />
-          <polygon points="310,22 455,14 410,40 286,44" fill="var(--p3-white)" fillOpacity="0.52" />
-          <polygon points="495,52 665,34 612,72 470,80" fill="var(--p3-white)" fillOpacity="0.64" />
-          <polygon points="615,102 778,82 738,116 592,126" fill="var(--p3-accent)" fillOpacity="0.75" />
-          <polygon points="410,74 520,66 490,88 392,92" fill="var(--p3-bg)" fillOpacity="0.4" />
-          <polygon points="568,18 725,10 690,32 548,38" fill="var(--p3-bg)" fillOpacity="0.34" />
-        </svg>
-      </motion.div>
-
-      {/* Left Protagonist Cutout Layer: Plunge-In Fall -> Continuous Underwater Bobbing */}
-      <motion.div
-        initial={prefersReducedMotion ? false : { y: -55, rotate: -2.5, opacity: 0.4 }}
         animate={
           prefersReducedMotion
-            ? { opacity: isMenu ? 1 : 0.65 }
+            ? undefined
             : {
-                y: 0,
-                rotate: 0,
-                x: isMenu ? '0%' : '-12%',
-                scale: isMenu ? 1 : 0.96,
-                opacity: isMenu ? 1 : 0.62,
+                x: isMenu ? '0%' : '-22%',
+                opacity: isMenu ? 1 : 0.72,
               }
         }
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-y-0 left-0 flex items-stretch will-change-transform"
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-y-0 left-0 hidden w-48 overflow-hidden sm:block lg:w-64"
       >
-        <motion.div
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  y: [0, -11, 0, 7, 0],
-                  rotate: [-0.7, 0.85, -0.45, 0.55, -0.7],
-                }
-          }
-          transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative flex h-full items-stretch origin-top-left"
-        >
-          <img
-            src={menuLeftArt.src}
-            alt=""
-            className="h-full w-auto max-w-[72vw] select-none object-contain object-left opacity-30 transition-[filter,opacity] duration-500 sm:max-w-[54vw] sm:opacity-70 md:opacity-100"
-            style={{
-              filter: isDarkHour
-                ? 'hue-rotate(-78deg) saturate(1.25) brightness(0.92) contrast(1.08)'
-                : 'none',
-            }}
-          />
-          {/* Live Dynamic Menu Index Badge synced with focused menu option */}
-          {isMenu && (
-            <div className="absolute left-3 top-28 hidden rounded-sm bg-[var(--p3-black)]/85 px-2 py-0.5 font-mono text-xs font-black tracking-widest text-[var(--p3-accent)] sm:block">
-              #{indexLabel}
-            </div>
-          )}
-        </motion.div>
+        <div
+          className="absolute inset-y-0 left-0 w-full bg-[var(--p3-white)]"
+          style={{ clipPath: 'polygon(0 0, 100% 0, 56% 100%, 0 100%)' }}
+        />
+        <div className="relative z-10 flex h-full flex-col justify-between py-6 pl-2">
+          <span
+            className="select-none font-display text-[6.5rem] font-black italic leading-none tracking-tighter text-neutral-500/80 lg:text-[8rem]"
+            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+          >
+            {indexLabel}
+          </span>
+          <span
+            className="select-none font-display text-[7.5rem] font-black italic uppercase leading-none tracking-tighter text-[var(--p3-black)] lg:text-[9.5rem]"
+            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+          >
+            MAIN
+          </span>
+        </div>
       </motion.div>
+
+      {/* Live 3D Animated Makoto GLTF Model (UI_MAIN_fall -> UI_MAIN_swing-loop) */}
+      <P3Makoto3D activeView={activeView} isDarkHour={isDarkHour} />
 
       {/* Subtle Darkening Scrim on Sub-Screens so Foreground Cards Stay Effortlessly Readable */}
       <div

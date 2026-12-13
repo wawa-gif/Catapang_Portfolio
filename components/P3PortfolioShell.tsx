@@ -10,9 +10,11 @@ import {
   portfolioIdentity,
 } from '@/lib/portfolio-data';
 import {
+  P3_BASE_PATH,
   playCancelSfx,
   playDarkHourSfx,
   playMoveSfx,
+  playOpenPauseSfx,
   playSelectSfx,
 } from '@/lib/p3-sfx';
 import P3AboutStatus from './P3AboutStatus';
@@ -113,6 +115,7 @@ export default function P3PortfolioShell() {
 
   const returnToMenu = useCallback(() => {
     playCancelSfx(sfxEnabled);
+    playOpenPauseSfx(sfxEnabled);
     triggerBlot();
     setActiveView('menu');
   }, [sfxEnabled, triggerBlot]);
@@ -524,9 +527,11 @@ export default function P3PortfolioShell() {
               onClick={() => activateMenuItem(focusedMenuId)}
               className="inline-flex items-center gap-1.5 transition hover:text-p3-accent"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[var(--p3-white)] bg-[var(--p3-black)] text-[0.65rem] font-black text-white">
-                A
-              </span>
+              <img
+                src={`${P3_BASE_PATH}/p3/prompts/button_a.svg`}
+                alt="A"
+                className="h-5 w-5"
+              />
               <span>Confirm</span>
             </button>
           ) : (
@@ -535,9 +540,11 @@ export default function P3PortfolioShell() {
               onClick={returnToMenu}
               className="inline-flex items-center gap-1.5 transition hover:text-p3-accent"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[var(--p3-white)] bg-[var(--p3-black)] text-[0.65rem] font-black text-white">
-                B
-              </span>
+              <img
+                src={`${P3_BASE_PATH}/p3/prompts/button_b.svg`}
+                alt="B"
+                className="h-5 w-5"
+              />
               <span>Back</span>
             </button>
           )}
@@ -547,9 +554,11 @@ export default function P3PortfolioShell() {
             onClick={toggleDarkHour}
             className="inline-flex items-center gap-1.5 transition hover:text-p3-accent"
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[var(--p3-white)] bg-[var(--p3-crimson)] text-[0.65rem] font-black text-white">
-              {activeView === 'menu' ? 'B' : 'Y'}
-            </span>
+            <img
+              src={`${P3_BASE_PATH}/p3/prompts/${activeView === 'menu' ? 'button_b.svg' : 'button_y.svg'}`}
+              alt={activeView === 'menu' ? 'B' : 'Y'}
+              className="h-5 w-5"
+            />
             <span>{isDarkHour ? 'Velvet Blue' : 'Dark Hour'}</span>
           </button>
 

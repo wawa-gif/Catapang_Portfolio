@@ -1,75 +1,57 @@
-let sharedAudioCtx: AudioContext | null = null;
+export const P3_BASE_PATH = '/Catapang_Portfolio';
 
-function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  const AudioCtx =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return null;
-  try {
-    if (!sharedAudioCtx) {
-      sharedAudioCtx = new AudioCtx();
-    }
-    if (sharedAudioCtx.state === 'suspended') {
-      void sharedAudioCtx.resume();
-    }
-    return sharedAudioCtx;
-  } catch {
-    return null;
-  }
-}
+const SOUND_URLS = {
+  move: `${P3_BASE_PATH}/p3/sounds/menu1.wav`,
+  select: `${P3_BASE_PATH}/p3/sounds/splash.wav`,
+  cancel: `${P3_BASE_PATH}/p3/sounds/plum_softening.wav`,
+  openPause: `${P3_BASE_PATH}/p3/sounds/bubbles.wav`,
+} as const;
 
-function playTone(
-  freqStart: number,
-  freqEnd: number,
-  durationSec: number,
-  type: OscillatorType = 'triangle',
-  volume = 0.045,
-  delaySec = 0
+const audioCache: Partial<Record<keyof typeof SOUND_URLS, HTMLAudioElement>> = {};
+
+function playSample(
+  key: keyof typeof SOUND_URLS,
+  playbackRate: number,
+  volume: number,
+  enabled: boolean
 ) {
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!enabled || typeof window === 'undefined') return;
 
   try {
-    const start = ctx.currentTime + delaySec;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    let baseAudio = audioCache[key];
+    if (!baseAudio) {
+      baseAudio = new Audio(SOUND_URLS[key]);
+      baseAudio.preload = 'auto';
+      audioCache[key] = baseAudio;
+    }
 
-    osc.type = type;
-    osc.frequency.setValueAtTime(freqStart, start);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), start + durationSec);
-
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(volume, start + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + durationSec + 0.01);
+    const instance = baseAudio.cloneNode(true) as HTMLAudioElement;
+    instance.volume = volume;
+    instance.playbackRate = playbackRate;
+    void instance.play().catch(() => {
+      // Autoplay blocked before user gesture
+    });
   } catch {
-    // Ignore audio context blocks
+    // Audio playback unavailable
   }
 }
 
 export function playMoveSfx(enabled: boolean) {
-  if (!enabled) return;
-  playTone(740, 1080, 0.055, 'triangle', 0.035);
+  playSample('move', 1.0, 0.42, enabled);
 }
 
 export function playSelectSfx(enabled: boolean) {
-  if (!enabled) return;
-  playTone(620, 980, 0.075, 'triangle', 0.05, 0);
-  playTone(980, 1480, 0.11, 'sine', 0.045, 0.045);
+  playSample('select', 4.0, 0.45, enabled);
 }
 
 export function playCancelSfx(enabled: boolean) {
-  if (!enabled) return;
-  playTone(680, 360, 0.09, 'triangle', 0.045);
+  playSample('cancel', 0.9, 0.45, enabled);
+}
+
+export function playOpenPauseSfx(enabled: boolean) {
+  playSample('openPause', 1.7, 0.48, enabled);
 }
 
 export function playDarkHourSfx(enabled: boolean) {
-  if (!enabled) return;
-  playTone(220, 110, 0.24, 'sawtooth', 0.03, 0);
-  playTone(880, 660, 0.22, 'sine', 0.04, 0.04);
+  playSample('openPause', 1.15, 0.5, enabled);
 }

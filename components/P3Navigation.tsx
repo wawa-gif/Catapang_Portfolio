@@ -6,8 +6,7 @@ import { useEffect, useState } from 'react';
 import { FiMenu, FiX } from 'react-icons/fi';
 import { navItems, portfolioIdentity } from '@/lib/portfolio-data';
 
-export default function P3Navigation() {
-  const [activeId, setActiveId] = useState<string>('home');
+export default function P3Navigation({ activeSection }: { activeSection: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -15,29 +14,6 @@ export default function P3Navigation() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const sections = navItems
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -68,7 +44,7 @@ export default function P3Navigation() {
           className="p3-panel p3-clip-slant-both hidden items-center gap-1 px-4 py-1.5 lg:flex"
         >
           {navItems.map((item) => {
-            const isActive = activeId === item.id;
+            const isActive = activeSection === item.id;
             return (
               <a
                 key={item.id}
@@ -128,7 +104,7 @@ export default function P3Navigation() {
             </p>
             <nav className="flex flex-col gap-1.5" aria-label="Mobile navigation">
               {navItems.map((item) => {
-                const isActive = activeId === item.id;
+                const isActive = activeSection === item.id;
                 return (
                   <a
                     key={item.id}

@@ -12,7 +12,7 @@ export default function P3Hero() {
       id="home"
       className="relative flex min-h-[92vh] items-center px-4 pb-16 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:px-10 lg:pb-24 lg:pt-36"
     >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+      <div className="mx-auto grid w-full max-w-7xl items-start gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
         {/* Left Column: P3R Protagonist Identity Lockup */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, x: -28 }}
@@ -79,12 +79,12 @@ export default function P3Hero() {
           </div>
         </motion.div>
 
-        {/* Right Column: Tactical Protagonist Dossier Card */}
+        {/* Right Column: Tactical Protagonist Dossier Card (anchored lower-right to frame background protagonist) */}
         <motion.aside
           initial={prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="p3-panel p3-clip-card relative overflow-hidden p-6 sm:p-8"
+          className="p3-panel p3-clip-card relative overflow-hidden p-5 sm:p-6 lg:mt-28 lg:self-end"
         >
           {/* Top Dossier Header Ribbon */}
           <div className="mb-6 flex items-center justify-between border-b border-[var(--p3-border)] pb-4">

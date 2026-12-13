@@ -1,25 +1,53 @@
 'use client';
 
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
+import protagonistArt from '@/public/p3-protagonist.jpg';
 
 const BUBBLES = [
-  { id: 1, left: '8%', size: 12, duration: 15, delay: 0 },
-  { id: 2, left: '19%', size: 22, duration: 19, delay: 2.5 },
-  { id: 3, left: '34%', size: 10, duration: 14, delay: 5 },
-  { id: 4, left: '52%', size: 18, duration: 21, delay: 1.5 },
-  { id: 5, left: '68%', size: 26, duration: 23, delay: 4 },
-  { id: 6, left: '81%', size: 14, duration: 16, delay: 0.8 },
-  { id: 7, left: '91%', size: 20, duration: 20, delay: 3.2 },
+  { id: 1, left: '12%', size: 10, duration: 15, delay: 0 },
+  { id: 2, left: '26%', size: 18, duration: 19, delay: 2.5 },
+  { id: 3, left: '44%', size: 9, duration: 14, delay: 5 },
+  { id: 4, left: '61%', size: 16, duration: 21, delay: 1.5 },
+  { id: 5, left: '74%', size: 22, duration: 23, delay: 4 },
+  { id: 6, left: '86%', size: 12, duration: 16, delay: 0.8 },
+  { id: 7, left: '93%', size: 16, duration: 20, delay: 3.2 },
 ];
 
-export default function P3Backdrop() {
+interface CameraPreset {
+  x: string;
+  y: string;
+  scale: number;
+  rotate: number;
+  opacity: number;
+}
+
+const CAMERA_PRESETS: Record<string, CameraPreset> = {
+  home: { x: '0%', y: '0%', scale: 1.04, rotate: 0, opacity: 0.92 },
+  projects: { x: '-8%', y: '-3%', scale: 1.15, rotate: -1.4, opacity: 0.78 },
+  about: { x: '9%', y: '-7%', scale: 1.24, rotate: 1.2, opacity: 0.86 },
+  experience: { x: '-5%', y: '2%', scale: 1.1, rotate: -0.9, opacity: 0.76 },
+  contact: { x: '3%', y: '4%', scale: 1.02, rotate: 0, opacity: 0.88 },
+};
+
+export default function P3Backdrop({ activeSection }: { activeSection: string }) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [sweepKey, setSweepKey] = useState(0);
   const prevThemeRef = useRef<string | undefined>(undefined);
   const prefersReducedMotion = useReducedMotion();
+
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 75, damping: 22 });
+  const smoothY = useSpring(pointerY, { stiffness: 75, damping: 22 });
 
   useEffect(() => {
     setMounted(true);
@@ -33,29 +61,114 @@ export default function P3Backdrop() {
     prevThemeRef.current = resolvedTheme;
   }, [mounted, resolvedTheme]);
 
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      pointerX.set(0);
+      pointerY.set(0);
+      return;
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      pointerX.set(nx * -12);
+      pointerY.set(ny * -8);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onPointerMove);
+  }, [prefersReducedMotion, pointerX, pointerY]);
+
   const isDarkHour = mounted && resolvedTheme === 'dark-hour';
+  const camera = CAMERA_PRESETS[activeSection] ?? CAMERA_PRESETS.home;
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[var(--p3-bg)] transition-colors duration-500"
     >
-      {/* Multi-stop diagonal Persona 3 gradient */}
+      {/* Plane 1: Far Abyss Gradient & Coordinate Grid */}
       <div
         className="absolute inset-0 transition-opacity duration-500"
         style={{
           background:
-            'radial-gradient(circle at 18% 15%, color-mix(in srgb, var(--p3-primary) 34%, transparent), transparent 48%), radial-gradient(circle at 84% 78%, color-mix(in srgb, var(--p3-accent) 18%, transparent), transparent 45%), linear-gradient(135deg, var(--p3-bg) 0%, var(--p3-bg-mid) 48%, var(--p3-bg-deep) 100%)',
+            'radial-gradient(circle at 72% 28%, color-mix(in srgb, var(--p3-primary) 34%, transparent), transparent 52%), radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--p3-accent) 16%, transparent), transparent 45%), linear-gradient(135deg, var(--p3-bg) 0%, var(--p3-bg-mid) 52%, var(--p3-bg-deep) 100%)',
         }}
       />
 
-      {/* Subtle architectural coordinate grid */}
       <div
-        className="absolute inset-0 opacity-[0.14]"
+        className="absolute inset-0 opacity-[0.12]"
         style={{
           backgroundImage:
             'linear-gradient(to right, var(--p3-border) 1px, transparent 1px), linear-gradient(to bottom, var(--p3-border) 1px, transparent 1px)',
           backgroundSize: '48px 48px',
+        }}
+      />
+
+      {/* Giant angled background watermark behind the protagonist */}
+      <div className="absolute -right-12 top-[22%] hidden -rotate-12 select-none font-display text-[11rem] font-black italic leading-none tracking-tighter text-white/[0.03] lg:block">
+        MEMENTO MORI
+      </div>
+
+      {/* Plane 2: Dynamic P3R Character Stage */}
+      <motion.div
+        animate={
+          prefersReducedMotion
+            ? { opacity: camera.opacity }
+            : {
+                x: camera.x,
+                y: camera.y,
+                scale: camera.scale,
+                rotate: camera.rotate,
+                opacity: camera.opacity,
+              }
+        }
+        transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute inset-0 origin-[72%_42%] will-change-transform"
+      >
+        <motion.div
+          style={prefersReducedMotion ? undefined : { x: smoothX, y: smoothY }}
+          className="h-full w-full"
+        >
+          <motion.div
+            animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
+            transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="relative h-full w-full"
+          >
+            <img
+              src={protagonistArt.src}
+              alt=""
+              className="h-full w-full select-none object-cover object-[72%_20%] transition-[filter] duration-700"
+              style={{
+                filter: isDarkHour
+                  ? 'hue-rotate(-72deg) saturate(1.3) brightness(0.9) contrast(1.12)'
+                  : 'saturate(1.08) contrast(1.04)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 84% 88% at 68% 46%, black 52%, transparent 98%)',
+                maskImage:
+                  'radial-gradient(ellipse 84% 88% at 68% 46%, black 52%, transparent 98%)',
+              }}
+            />
+
+            {/* Dark Hour emerald atmospheric tint over protagonist */}
+            <div
+              className={`absolute inset-0 mix-blend-color transition-opacity duration-700 ${
+                isDarkHour ? 'opacity-45' : 'opacity-0'
+              }`}
+              style={{ backgroundColor: '#1ee87a' }}
+            />
+          </motion.div>
+        </motion.div>
+      </motion.div>
+
+      {/* Plane 3: Foreground Directional Readability Scrim & P3R Motifs */}
+      <div
+        className="absolute inset-0 transition-all duration-500"
+        style={{
+          background: isDarkHour
+            ? 'linear-gradient(90deg, rgba(3, 10, 6, 0.84) 0%, rgba(3, 10, 6, 0.42) 48%, rgba(3, 10, 6, 0.14) 100%)'
+            : 'linear-gradient(90deg, rgba(3, 11, 30, 0.78) 0%, rgba(3, 11, 30, 0.34) 48%, rgba(3, 11, 30, 0.12) 100%)',
         }}
       />
 
@@ -69,29 +182,17 @@ export default function P3Backdrop() {
         style={{ background: 'linear-gradient(180deg, var(--p3-accent), transparent 70%)' }}
       />
       <div
-        className="absolute left-[42%] top-[-10%] h-[120%] w-[2px] -rotate-[18deg] opacity-30"
+        className="absolute left-[46%] top-[-10%] h-[120%] w-[2px] -rotate-[18deg] opacity-25"
         style={{ backgroundColor: 'var(--p3-accent)' }}
       />
 
-      {/* Giant angled background typography watermark */}
-      <div className="absolute -right-12 top-[26%] hidden -rotate-12 select-none font-display text-[11rem] font-black italic leading-none tracking-tighter text-white/[0.03] lg:block">
-        MEMENTO MORI
-      </div>
-      <div className="absolute -left-8 bottom-[12%] hidden -rotate-6 select-none font-display text-[8rem] font-black italic leading-none tracking-tighter text-white/[0.025] lg:block">
-        CATAPANG
-      </div>
-
       {/* Bottom fluid wave silhouette */}
       <motion.div
-        className="absolute inset-x-0 bottom-0 h-44 opacity-25 sm:h-56"
+        className="absolute inset-x-0 bottom-0 h-40 opacity-25 sm:h-52"
         animate={prefersReducedMotion ? undefined : { y: [0, -8, 0] }}
         transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <svg
-          viewBox="0 0 1440 320"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-        >
+        <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className="h-full w-full">
           <path
             fill="var(--p3-primary)"
             d="M0,192L80,181.3C160,171,320,149,480,165.3C640,181,800,235,960,240C1120,245,1280,203,1360,181.3L1440,160L1440,320L0,320Z"
@@ -141,7 +242,7 @@ export default function P3Backdrop() {
         }`}
         style={{
           background:
-            'radial-gradient(circle at center, transparent 48%, rgba(0, 8, 3, 0.72) 100%)',
+            'radial-gradient(circle at center, transparent 48%, rgba(0, 8, 3, 0.68) 100%)',
         }}
       />
 

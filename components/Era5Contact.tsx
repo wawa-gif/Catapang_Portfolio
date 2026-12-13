@@ -7,8 +7,10 @@ import { EraId, portfolioIdentity } from '@/lib/portfolio-data';
 
 export default function Era5Contact({
   onWalkToEra,
+  isDark,
 }: {
   onWalkToEra?: (era: EraId) => void;
+  isDark: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -32,24 +34,40 @@ export default function Era5Contact({
           transition={{ duration: 0.45 }}
           className="mb-6 sm:mb-8"
         >
-          <span className="p5-jagged-btn inline-block bg-[#08080a] px-4 py-1.5 font-mono text-[0.7rem] font-extrabold uppercase tracking-[0.26em] text-white shadow-[4px_4px_0_#ffffff]">
-            ERA V // PERSONA 5 ROYAL · 2016 — CALLING CARD
+          <span
+            className={`p5-jagged-btn inline-block px-4 py-1.5 font-mono text-[0.7rem] font-extrabold uppercase tracking-[0.26em] ${
+              isDark
+                ? 'bg-[#08080a] text-white shadow-[4px_4px_0_#ffffff]'
+                : 'bg-[#08080a] text-white shadow-[4px_4px_0_#e60012]'
+            }`}
+          >
+            05 // CONTACT · {isDark ? 'METAVERSE' : 'SHIBUYA DAY'}
           </span>
-          <h2 className="mt-4 font-display text-5xl font-black italic uppercase tracking-tight text-white drop-shadow-[4px_4px_0_#08080a] sm:text-6xl">
+          <h2
+            className={`mt-4 font-display text-5xl font-black italic uppercase tracking-tight sm:text-6xl ${
+              isDark
+                ? 'text-white drop-shadow-[4px_4px_0_#08080a]'
+                : 'text-[#0a0a0c] drop-shadow-[3px_3px_0_#ffffff]'
+            }`}
+          >
             {portfolioIdentity.contactHeading}
           </h2>
         </motion.div>
 
         <div className="grid items-stretch gap-7 lg:grid-cols-[1.15fr_0.85fr]">
-          {/* Left: Calling Card Main Panel */}
+          {/* Left: Direct Contact Main Panel */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
-            className="p5-jagged p5-slash-shadow border-[3px] border-white bg-[#08080a] p-7 text-white sm:p-9"
+            className={`p5-jagged p5-slash-shadow border-[3px] p-7 sm:p-9 ${
+              isDark
+                ? 'border-white bg-[#08080a] text-white'
+                : 'border-[#08080a] bg-[#141418] text-white'
+            }`}
           >
             <p className="font-mono text-xs font-bold uppercase tracking-[0.26em] text-[#ff3b4e]">
-              TAKE YOUR TIME // DIRECT CONTACT
+              DIRECT CONTACT
             </p>
             <p className="mt-3 font-serif text-base leading-relaxed text-neutral-200 sm:text-lg">
               Reach out for creative web development, front-end interfaces, or collaborative builds.
@@ -64,7 +82,7 @@ export default function Era5Contact({
                 className="p5-jagged-btn inline-flex items-center gap-2 bg-[#e60012] px-6 py-3 font-display text-lg font-black italic uppercase tracking-wider text-white shadow-[4px_4px_0_#ffffff] transition hover:-translate-y-0.5 hover:bg-white hover:text-[#08080a]"
               >
                 <FiMail size={17} />
-                <span>SEND CALLING CARD</span>
+                <span>SEND EMAIL</span>
               </a>
 
               <button
@@ -89,11 +107,11 @@ export default function Era5Contact({
               <button
                 type="button"
                 onClick={() => onWalkToEra?.('p1')}
-                aria-label="Walk back to Era I"
+                aria-label="Walk back to Home"
                 className="p5-jagged-btn inline-flex items-center gap-1.5 border border-white/40 px-3.5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-300 transition hover:border-white hover:text-white"
               >
                 <FiArrowUp size={14} />
-                <span>ERA I</span>
+                <span>HOME</span>
               </button>
             </div>
 
@@ -111,7 +129,7 @@ export default function Era5Contact({
             </AnimatePresence>
           </motion.div>
 
-          {/* Right: Crisp White Calling Card Availability Plaque */}
+          {/* Right: Crisp White Availability Plaque */}
           <motion.aside
             initial={prefersReducedMotion ? false : { opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -121,7 +139,7 @@ export default function Era5Contact({
             <div>
               <div className="flex items-center justify-between border-b-[3px] border-[#08080a] pb-3">
                 <span className="font-display text-2xl font-black italic uppercase tracking-wide">
-                  PHANTOM DISPATCH
+                  AVAILABILITY
                 </span>
                 <span className="bg-[#e60012] px-2.5 py-0.5 font-mono text-[0.65rem] font-extrabold text-white">
                   OPEN
@@ -131,7 +149,7 @@ export default function Era5Contact({
               <div className="mt-5 space-y-4 text-sm">
                 <div>
                   <span className="font-mono text-[0.65rem] font-extrabold uppercase tracking-widest text-[#e60012]">
-                    AVAILABILITY
+                    STATUS
                   </span>
                   <p className="mt-0.5 font-serif text-base font-semibold">
                     {portfolioIdentity.availabilityPills[0]}
@@ -157,7 +175,7 @@ export default function Era5Contact({
             </div>
 
             <div className="mt-6 border-t-2 border-[#08080a] pt-4 font-mono text-xs font-bold uppercase tracking-[0.2em]">
-              {portfolioIdentity.fullName} // PERSONA I–V
+              {portfolioIdentity.fullName} // PORTFOLIO
             </div>
           </motion.aside>
         </div>

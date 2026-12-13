@@ -4,7 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Nathan Catapang | Creative Developer',
   description:
-    'Persona-inspired creative developer portfolio transitioning across Persona 1 through Persona 5 UI eras.',
+    'Creative developer portfolio by Nathan Catapang featuring an interactive 3D walkway and adaptive Day/Dark worlds.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

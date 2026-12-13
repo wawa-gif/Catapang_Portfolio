@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { portfolioIdentity, socialStats } from '@/lib/portfolio-data';
 
-function P3RadarChart() {
+function P3RadarChart({ isDark }: { isDark: boolean }) {
   const prefersReducedMotion = useReducedMotion();
   const cx = 150;
   const cy = 148;
@@ -20,6 +20,10 @@ function P3RadarChart() {
     getPoint((stat.value / 100) * maxRadius, angles[idx])
   );
   const polygonPoints = dataPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+  const gridStroke = isDark ? 'rgba(24, 242, 162, 0.42)' : 'rgba(44, 238, 255, 0.4)';
+  const polyAccent = isDark ? '#18f2a2' : '#2ceeff';
+  const dotFill = isDark ? '#2ceeff' : '#ffe600';
 
   return (
     <div className="flex flex-col items-center">
@@ -39,7 +43,7 @@ function P3RadarChart() {
               key={ratio}
               points={ringPts}
               fill="none"
-              stroke="rgba(44, 238, 255, 0.4)"
+              stroke={gridStroke}
               strokeWidth="1.2"
             />
           );
@@ -54,7 +58,7 @@ function P3RadarChart() {
               y1={cy}
               x2={end.x}
               y2={end.y}
-              stroke="rgba(44, 238, 255, 0.4)"
+              stroke={gridStroke}
               strokeDasharray="3 3"
               strokeWidth="1.2"
             />
@@ -67,9 +71,9 @@ function P3RadarChart() {
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformOrigin: `${cx}px ${cy}px` }}
           points={polygonPoints}
-          fill="#2ceeff"
+          fill={polyAccent}
           fillOpacity="0.28"
-          stroke="#2ceeff"
+          stroke={polyAccent}
           strokeWidth="2.4"
         />
 
@@ -79,7 +83,7 @@ function P3RadarChart() {
             cx={pt.x}
             cy={pt.y}
             r="4.5"
-            fill="#ffe600"
+            fill={dotFill}
             stroke="#05080f"
             strokeWidth="1.5"
           />
@@ -118,13 +122,27 @@ function P3RadarChart() {
         {socialStats.map((stat) => (
           <div
             key={stat.label}
-            className="border border-[#2ceeff]/35 bg-black/40 px-3.5 py-2"
+            className={`border px-3.5 py-2 ${
+              isDark
+                ? 'border-[#18f2a2]/40 bg-black/55'
+                : 'border-[#2ceeff]/35 bg-black/40'
+            }`}
           >
             <div className="flex items-center justify-between font-mono text-xs font-bold">
-              <span className="text-[#2ceeff]">{stat.label}</span>
-              <span className="text-[#ffe600]">LV.{stat.value}</span>
+              <span className={isDark ? 'text-[#18f2a2]' : 'text-[#2ceeff]'}>
+                {stat.label}
+              </span>
+              <span className={isDark ? 'text-[#2ceeff]' : 'text-[#ffe600]'}>
+                LV.{stat.value}
+              </span>
             </div>
-            <p className="mt-0.5 font-serif text-xs text-[#bceaff]">{stat.detail}</p>
+            <p
+              className={`mt-0.5 font-serif text-xs ${
+                isDark ? 'text-[#c4fcec]' : 'text-[#bceaff]'
+              }`}
+            >
+              {stat.detail}
+            </p>
           </div>
         ))}
       </div>
@@ -132,7 +150,7 @@ function P3RadarChart() {
   );
 }
 
-export default function Era3About() {
+export default function Era3About({ isDark }: { isDark: boolean }) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -142,10 +160,18 @@ export default function Era3About() {
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="mb-6 border-b border-[#2ceeff]/45 pb-4 sm:mb-8"
+          className={`mb-6 border-b pb-4 sm:mb-8 ${
+            isDark ? 'border-[#18f2a2]/45' : 'border-[#2ceeff]/45'
+          }`}
         >
-          <span className="p3-clip-slant-both inline-block bg-[#e60012] px-4 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white shadow-[3px_3px_0_#05080f]">
-            ERA III // PERSONA 3 RELOAD — STATUS &amp; CRAFT
+          <span
+            className={`p3-clip-slant-both inline-block px-4 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] shadow-[3px_3px_0_#05080f] ${
+              isDark
+                ? 'bg-[#18f2a2] text-[#03120e]'
+                : 'bg-[#e60012] text-white'
+            }`}
+          >
+            03 // ABOUT &amp; CRAFT · {isDark ? '00:00 DARK HOUR' : 'AFTER SCHOOL'}
           </span>
           <h2 className="mt-3 max-w-3xl font-display text-4xl font-black italic uppercase tracking-tight text-white drop-shadow-[3px_3px_0_#05080f] sm:text-5xl">
             {portfolioIdentity.aboutHeading}
@@ -153,39 +179,65 @@ export default function Era3About() {
         </motion.div>
 
         <div className="grid items-stretch gap-8 lg:grid-cols-[1.08fr_0.92fr]">
-          {/* Left: Tilted Stark-White Serif Philosophy Card */}
+          {/* Left: Tilted Philosophy Card */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
-            className="p3-clip-card flex flex-col justify-between border-2 border-[#05080f] border-r-4 border-t-4 border-r-[#e60012] border-t-[#e60012] bg-white p-6 text-[#05080f] shadow-[6px_6px_0_#05080f] sm:p-7 lg:-rotate-1"
+            className={`p3-clip-card flex flex-col justify-between border-2 border-r-4 border-t-4 p-6 transition-colors duration-300 sm:p-7 lg:-rotate-1 ${
+              isDark
+                ? 'border-[#18f2a2] border-r-[#2ceeff] border-t-[#2ceeff] bg-[#061a14]/95 text-[#e6fff5] shadow-[6px_6px_0_#020a07]'
+                : 'border-[#05080f] border-r-[#e60012] border-t-[#e60012] bg-white text-[#05080f] shadow-[6px_6px_0_#05080f]'
+            }`}
           >
             <div>
-              <div className="flex items-center justify-between border-b-2 border-[#05080f] pb-3">
-                <p className="font-mono text-xs font-extrabold uppercase tracking-[0.24em] text-[#e60012]">
-                  PROTAGONIST // PHILOSOPHY
+              <div
+                className={`flex items-center justify-between border-b-2 pb-3 ${
+                  isDark ? 'border-[#18f2a2]/50' : 'border-[#05080f]'
+                }`}
+              >
+                <p
+                  className={`font-mono text-xs font-extrabold uppercase tracking-[0.24em] ${
+                    isDark ? 'text-[#18f2a2]' : 'text-[#e60012]'
+                  }`}
+                >
+                  ABOUT // PHILOSOPHY
                 </p>
-                <span className="bg-[#05080f] px-2 py-0.5 font-mono text-[0.65rem] font-bold text-white">
-                  LV. MAX
+                <span
+                  className={`px-2 py-0.5 font-mono text-[0.65rem] font-bold ${
+                    isDark
+                      ? 'bg-[#18f2a2] text-[#03120e]'
+                      : 'bg-[#05080f] text-white'
+                  }`}
+                >
+                  {isDark ? '00:00' : 'LV. MAX'}
                 </span>
               </div>
 
-              <div className="mt-5 space-y-5 font-serif text-base leading-8 text-[#05080f] sm:text-lg">
+              <div className="mt-5 space-y-5 font-serif text-base leading-8 sm:text-lg">
                 {portfolioIdentity.aboutParagraphs.map((para) => (
                   <p key={para}>{para}</p>
                 ))}
               </div>
             </div>
 
-            <div className="mt-8 border-t-2 border-[#05080f] pt-6">
+            <div
+              className={`mt-8 border-t-2 pt-6 ${
+                isDark ? 'border-[#18f2a2]/40' : 'border-[#05080f]'
+              }`}
+            >
               <p className="font-mono text-[0.68rem] font-extrabold uppercase tracking-[0.24em] opacity-75">
-                EQUIPPED ARSENAL
+                CORE ARSENAL
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {portfolioIdentity.coreArsenal.map((tech) => (
                   <span
                     key={tech}
-                    className="p3-clip-slant-both bg-[#05080f] px-4 py-1.5 font-mono text-xs font-extrabold uppercase tracking-widest text-white"
+                    className={`p3-clip-slant-both px-4 py-1.5 font-mono text-xs font-extrabold uppercase tracking-widest ${
+                      isDark
+                        ? 'bg-[#18f2a2] text-[#03120e]'
+                        : 'bg-[#05080f] text-white'
+                    }`}
                   >
                     {tech}
                   </span>
@@ -194,22 +246,38 @@ export default function Era3About() {
             </div>
           </motion.div>
 
-          {/* Right: Cobalt Halftone Craft Triad Radar Panel */}
+          {/* Right: Craft Triad Radar Panel */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.08 }}
-            className="p3-halftone p3-clip-card border-2 border-[#2ceeff]/55 bg-[#04158a]/90 p-6 shadow-[6px_6px_0_#040712] sm:p-7"
+            className={`p3-clip-card border-2 p-6 shadow-[6px_6px_0_#040712] transition-colors duration-300 sm:p-7 ${
+              isDark
+                ? 'p3-darkhour-halftone border-[#18f2a2]/70 bg-[#03120e]/95'
+                : 'p3-halftone border-[#2ceeff]/55 bg-[#04158a]/92'
+            }`}
           >
-            <div className="mb-3 flex items-center justify-between border-b border-[#2ceeff]/40 pb-3">
-              <span className="font-mono text-xs font-bold uppercase tracking-[0.24em] text-[#2ceeff]">
+            <div
+              className={`mb-3 flex items-center justify-between border-b pb-3 ${
+                isDark ? 'border-[#18f2a2]/40' : 'border-[#2ceeff]/40'
+              }`}
+            >
+              <span
+                className={`font-mono text-xs font-bold uppercase tracking-[0.24em] ${
+                  isDark ? 'text-[#18f2a2]' : 'text-[#2ceeff]'
+                }`}
+              >
                 CRAFT TRIAD // PARAMETERS
               </span>
-              <span className="font-mono text-[0.68rem] font-bold text-[#ffe600]">
+              <span
+                className={`font-mono text-[0.68rem] font-bold ${
+                  isDark ? 'text-[#2ceeff]' : 'text-[#ffe600]'
+                }`}
+              >
                 MAX 100
               </span>
             </div>
-            <P3RadarChart />
+            <P3RadarChart isDark={isDark} />
           </motion.div>
         </div>
       </div>

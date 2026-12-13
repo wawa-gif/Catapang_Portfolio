@@ -7,8 +7,10 @@ import { EraId, projects } from '@/lib/portfolio-data';
 
 export default function Era2Projects({
   onWalkToEra,
+  isDark,
 }: {
   onWalkToEra?: (era: EraId) => void;
+  isDark: boolean;
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -45,13 +47,27 @@ export default function Era2Projects({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#e6b84c]/40 pb-4 sm:mb-8"
+          className={`mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-4 sm:mb-8 ${
+            isDark ? 'border-[#e6b84c]/40' : 'border-[#9f1239]/30'
+          }`}
         >
           <div>
-            <span className="inline-block border border-[#e6b84c] bg-[#c41e3a] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.25em] text-[#fff5e4]">
-              ERA II // PERSONA 2 · 1999 — RUMOR COMPENDIUM
+            <span
+              className={`inline-block border px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.25em] ${
+                isDark
+                  ? 'border-[#e6b84c] bg-[#c41e3a] text-[#fff5e4]'
+                  : 'border-[#4a1427] bg-[#9f1239] text-[#fffaf0]'
+              }`}
+            >
+              02 // FEATURED WORK · {isDark ? 'VELVET ABYSS' : 'SUMARU DAY'}
             </span>
-            <h2 className="mt-3 font-display text-4xl font-black uppercase tracking-wide text-[#fff5e4] drop-shadow-[3px_3px_0_#0a0308] sm:text-5xl">
+            <h2
+              className={`mt-3 font-display text-4xl font-black uppercase tracking-wide sm:text-5xl ${
+                isDark
+                  ? 'text-[#fff5e4] drop-shadow-[3px_3px_0_#0a0308]'
+                  : 'text-[#1f0b14] drop-shadow-[2px_2px_0_#ffffff]'
+              }`}
+            >
               FEATURED PROJECTS
             </h2>
           </div>
@@ -59,7 +75,11 @@ export default function Era2Projects({
           <button
             type="button"
             onClick={() => onWalkToEra?.('p5')}
-            className="p2-bevel border border-[#e6b84c]/70 bg-[#1a0710]/90 px-5 py-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#e6b84c] transition hover:bg-[#e6b84c] hover:text-[#1a0710]"
+            className={`p2-bevel border px-5 py-2 font-mono text-xs font-bold uppercase tracking-[0.2em] transition ${
+              isDark
+                ? 'border-[#e6b84c]/70 bg-[#1a0710]/90 text-[#e6b84c] hover:bg-[#e6b84c] hover:text-[#1a0710]'
+                : 'border-[#4a1427] bg-[#fffaf0]/95 text-[#9f1239] hover:bg-[#9f1239] hover:text-[#fffaf0]'
+            }`}
           >
             REQUEST BRIEF →
           </button>
@@ -72,27 +92,59 @@ export default function Era2Projects({
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="p2-bevel group flex flex-col justify-between border-2 border-[#e6b84c]/55 bg-gradient-to-b from-[#230b1a]/95 to-[#12081c]/95 p-6 text-[#fff5e4] shadow-[6px_6px_0_#08030a] transition-all duration-200 hover:-translate-y-1 hover:border-[#e6b84c]"
+              className={`p2-bevel group flex flex-col justify-between border-2 p-6 transition-all duration-200 hover:-translate-y-1 ${
+                isDark
+                  ? 'border-[#e6b84c]/55 bg-gradient-to-b from-[#230b1a]/95 to-[#12081c]/95 text-[#fff5e4] shadow-[6px_6px_0_#08030a] hover:border-[#e6b84c]'
+                  : 'border-[#9f1239]/50 bg-[#fffaf0]/96 text-[#1f0b14] shadow-[6px_6px_0_rgba(74,20,39,0.22)] hover:border-[#9f1239]'
+              }`}
             >
               <div>
-                <div className="flex items-start justify-between gap-3 border-b border-[#e6b84c]/30 pb-4">
+                <div
+                  className={`flex items-start justify-between gap-3 border-b pb-4 ${
+                    isDark ? 'border-[#e6b84c]/30' : 'border-[#9f1239]/25'
+                  }`}
+                >
                   <div>
-                    <span className="inline-block bg-[#c41e3a] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#fff5e4]">
-                      ARCANA {project.arcanaNumber} // {project.arcanaName}
+                    <span
+                      className={`inline-block px-2.5 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.2em] ${
+                        isDark
+                          ? 'bg-[#c41e3a] text-[#fff5e4]'
+                          : 'bg-[#9f1239] text-[#fffaf0]'
+                      }`}
+                    >
+                      PROJECT 0{idx + 1} // {project.category}
                     </span>
-                    <p className="mt-2 font-mono text-xs text-[#e6b84c]">
-                      {project.category} · {project.year}
+                    <p
+                      className={`mt-2 font-mono text-xs font-semibold ${
+                        isDark ? 'text-[#e6b84c]' : 'text-[#b45309]'
+                      }`}
+                    >
+                      {project.year}
                     </p>
                   </div>
-                  <span className="font-display text-2xl font-black italic text-[#e6b84c]/80">
+                  <span
+                    className={`font-display text-2xl font-black italic ${
+                      isDark ? 'text-[#e6b84c]/80' : 'text-[#9f1239]/70'
+                    }`}
+                  >
                     0{idx + 1}
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-3xl font-black uppercase tracking-wide text-[#fff5e4] group-hover:text-[#e6b84c]">
+                <h3
+                  className={`mt-5 font-display text-3xl font-black uppercase tracking-wide ${
+                    isDark
+                      ? 'text-[#fff5e4] group-hover:text-[#e6b84c]'
+                      : 'text-[#1f0b14] group-hover:text-[#9f1239]'
+                  }`}
+                >
                   {project.title}
                 </h3>
-                <p className="mt-3 font-serif text-sm leading-relaxed text-[#f0dec0]">
+                <p
+                  className={`mt-3 font-serif text-sm leading-relaxed ${
+                    isDark ? 'text-[#f0dec0]' : 'text-[#4a2b36]'
+                  }`}
+                >
                   {project.summary}
                 </p>
               </div>
@@ -102,7 +154,11 @@ export default function Era2Projects({
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="border border-[#e6b84c]/40 bg-[#0d0514]/80 px-2.5 py-0.5 font-mono text-[0.68rem] uppercase text-[#e6b84c]"
+                      className={`border px-2.5 py-0.5 font-mono text-[0.68rem] uppercase ${
+                        isDark
+                          ? 'border-[#e6b84c]/40 bg-[#0d0514]/80 text-[#e6b84c]'
+                          : 'border-[#b45309]/40 bg-[#f6ebd4] font-semibold text-[#78350f]'
+                      }`}
                     >
                       {tag}
                     </span>
@@ -112,9 +168,13 @@ export default function Era2Projects({
                 <button
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
-                  className="p2-bevel mt-5 flex w-full items-center justify-between border border-[#e6b84c] bg-[#c41e3a] px-4 py-2.5 font-display text-base font-extrabold uppercase tracking-wider text-[#fff5e4] transition hover:bg-[#e6b84c] hover:text-[#1a0710]"
+                  className={`p2-bevel mt-5 flex w-full items-center justify-between border px-4 py-2.5 font-display text-base font-extrabold uppercase tracking-wider transition ${
+                    isDark
+                      ? 'border-[#e6b84c] bg-[#c41e3a] text-[#fff5e4] hover:bg-[#e6b84c] hover:text-[#1a0710]'
+                      : 'border-[#4a1427] bg-[#9f1239] text-[#fffaf0] hover:bg-[#b45309] hover:text-white'
+                  }`}
                 >
-                  <span>INSPECT RUMOR</span>
+                  <span>VIEW DETAILS</span>
                   <FiArrowUpRight size={17} />
                 </button>
               </div>
@@ -123,7 +183,7 @@ export default function Era2Projects({
         </div>
       </div>
 
-      {/* Persona 2 Velvet Dialog Modal */}
+      {/* Project Detail Dialog Modal */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
@@ -142,14 +202,22 @@ export default function Era2Projects({
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
-              className="p2-bevel w-full max-w-xl border-2 border-[#e6b84c] bg-[#1a0815] p-6 text-[#fff5e4] shadow-[10px_10px_0_#070208] sm:p-8"
+              className={`p2-bevel w-full max-w-xl border-2 p-6 sm:p-8 ${
+                isDark
+                  ? 'border-[#e6b84c] bg-[#1a0815] text-[#fff5e4] shadow-[10px_10px_0_#070208]'
+                  : 'border-[#4a1427] bg-[#fffaf0] text-[#1f0b14] shadow-[10px_10px_0_rgba(74,20,39,0.35)]'
+              }`}
             >
               <div className="mb-4 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => cycleProject(-1)}
-                    className="inline-flex items-center gap-1 border border-[#e6b84c]/70 bg-[#2a0c1e] px-3 py-1 font-mono text-xs font-bold text-[#e6b84c] hover:bg-[#e6b84c] hover:text-[#1a0815]"
+                    className={`inline-flex items-center gap-1 border px-3 py-1 font-mono text-xs font-bold transition ${
+                      isDark
+                        ? 'border-[#e6b84c]/70 bg-[#2a0c1e] text-[#e6b84c] hover:bg-[#e6b84c] hover:text-[#1a0815]'
+                        : 'border-[#9f1239]/50 bg-[#f7ebd4] text-[#9f1239] hover:bg-[#9f1239] hover:text-white'
+                    }`}
                   >
                     <FiChevronLeft size={14} />
                     <span>PREV</span>
@@ -157,7 +225,11 @@ export default function Era2Projects({
                   <button
                     type="button"
                     onClick={() => cycleProject(1)}
-                    className="inline-flex items-center gap-1 border border-[#e6b84c]/70 bg-[#2a0c1e] px-3 py-1 font-mono text-xs font-bold text-[#e6b84c] hover:bg-[#e6b84c] hover:text-[#1a0815]"
+                    className={`inline-flex items-center gap-1 border px-3 py-1 font-mono text-xs font-bold transition ${
+                      isDark
+                        ? 'border-[#e6b84c]/70 bg-[#2a0c1e] text-[#e6b84c] hover:bg-[#e6b84c] hover:text-[#1a0815]'
+                        : 'border-[#9f1239]/50 bg-[#f7ebd4] text-[#9f1239] hover:bg-[#9f1239] hover:text-white'
+                    }`}
                   >
                     <span>NEXT</span>
                     <FiChevronRight size={14} />
@@ -168,46 +240,84 @@ export default function Era2Projects({
                   type="button"
                   onClick={() => setSelectedIndex(null)}
                   aria-label="Close project details"
-                  className="border border-[#e6b84c]/60 p-2 text-[#fff5e4] hover:border-[#e6b84c] hover:text-[#e6b84c]"
+                  className={`border p-2 transition ${
+                    isDark
+                      ? 'border-[#e6b84c]/60 text-[#fff5e4] hover:border-[#e6b84c] hover:text-[#e6b84c]'
+                      : 'border-[#9f1239]/40 text-[#1f0b14] hover:border-[#9f1239] hover:text-[#9f1239]'
+                  }`}
                 >
                   <FiX size={18} />
                 </button>
               </div>
 
-              <div className="border-b border-[#e6b84c]/35 pb-4">
-                <span className="inline-block bg-[#c41e3a] px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-widest">
-                  ARCANA {selectedProject.arcanaNumber} // {selectedProject.arcanaName}
+              <div
+                className={`border-b pb-4 ${
+                  isDark ? 'border-[#e6b84c]/35' : 'border-[#9f1239]/25'
+                }`}
+              >
+                <span
+                  className={`inline-block px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-widest ${
+                    isDark ? 'bg-[#c41e3a] text-[#fff5e4]' : 'bg-[#9f1239] text-[#fffaf0]'
+                  }`}
+                >
+                  PROJECT 0{(selectedIndex ?? 0) + 1} // {selectedProject.category}
                 </span>
                 <h3
                   id="p2-modal-title"
-                  className="mt-2 font-display text-4xl font-black uppercase text-[#fff5e4]"
+                  className="mt-2 font-display text-4xl font-black uppercase"
                 >
                   {selectedProject.title}
                 </h3>
-                <p className="mt-1 font-mono text-xs text-[#e6b84c]">
+                <p
+                  className={`mt-1 font-mono text-xs font-semibold ${
+                    isDark ? 'text-[#e6b84c]' : 'text-[#b45309]'
+                  }`}
+                >
                   {selectedProject.category} · {selectedProject.year}
                 </p>
               </div>
 
-              <p className="mt-4 font-serif text-base leading-relaxed text-[#f7ebd4]">
+              <p
+                className={`mt-4 font-serif text-base leading-relaxed ${
+                  isDark ? 'text-[#f7ebd4]' : 'text-[#2c151d]'
+                }`}
+              >
                 {selectedProject.summary}
               </p>
 
-              <ul className="mt-5 space-y-2 border-t border-[#e6b84c]/30 pt-4 font-serif text-sm text-[#e8d5b3]">
+              <ul
+                className={`mt-5 space-y-2 border-t pt-4 font-serif text-sm ${
+                  isDark
+                    ? 'border-[#e6b84c]/30 text-[#e8d5b3]'
+                    : 'border-[#9f1239]/20 text-[#4a2b36]'
+                }`}
+              >
                 {selectedProject.focusNotes.map((note) => (
                   <li key={note} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rotate-45 bg-[#e6b84c]" />
+                    <span
+                      className={`mt-1.5 h-2 w-2 shrink-0 rotate-45 ${
+                        isDark ? 'bg-[#e6b84c]' : 'bg-[#9f1239]'
+                      }`}
+                    />
                     <span>{note}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6b84c]/30 pt-4">
+              <div
+                className={`mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4 ${
+                  isDark ? 'border-[#e6b84c]/30' : 'border-[#9f1239]/20'
+                }`}
+              >
                 <div className="flex flex-wrap gap-1.5">
                   {selectedProject.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="border border-[#e6b84c]/50 px-2.5 py-0.5 font-mono text-xs text-[#e6b84c]"
+                      className={`border px-2.5 py-0.5 font-mono text-xs ${
+                        isDark
+                          ? 'border-[#e6b84c]/50 text-[#e6b84c]'
+                          : 'border-[#b45309]/40 bg-[#f6ebd4] font-semibold text-[#78350f]'
+                      }`}
                     >
                       {tag}
                     </span>
@@ -219,7 +329,11 @@ export default function Era2Projects({
                     setSelectedIndex(null);
                     onWalkToEra?.('p5');
                   }}
-                  className="p2-bevel bg-[#e6b84c] px-5 py-2 font-display text-base font-black uppercase tracking-wider text-[#1a0815]"
+                  className={`p2-bevel px-5 py-2 font-display text-base font-black uppercase tracking-wider ${
+                    isDark
+                      ? 'bg-[#e6b84c] text-[#1a0815]'
+                      : 'bg-[#9f1239] text-[#fffaf0]'
+                  }`}
                 >
                   DISCUSS WORK →
                 </button>

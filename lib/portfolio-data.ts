@@ -3,12 +3,18 @@ export type EraId = 'p1' | 'p2' | 'p3' | 'p4' | 'p5';
 export interface PersonaEraMeta {
   id: EraId;
   sectionId: string;
+  indexLabel: string;
+  sectionTag: string;
   numeral: string;
   gameLabel: string;
   subtitle: string;
   navLabel: string;
   year: string;
   accentHex: string;
+  dayAccentHex: string;
+  darkAccentHex: string;
+  dayModeLabel: string;
+  darkModeLabel: string;
   locationName: string;
   commandCaption: string;
 }
@@ -17,62 +23,92 @@ export const PERSONA_ERAS: PersonaEraMeta[] = [
   {
     id: 'p1',
     sectionId: 'p1-home',
+    indexLabel: '01',
+    sectionTag: 'PROFILE',
     numeral: 'I',
     gameLabel: 'PERSONA 1',
     subtitle: 'Revelations · Cyber-Occult RPG',
     navLabel: 'Home',
     year: '1996',
     accentHex: '#38f2c8',
+    dayAccentHex: '#0d9488',
+    darkAccentHex: '#38f2c8',
+    dayModeLabel: 'REAL WORLD',
+    darkModeLabel: 'ALTERNATE REALM',
     locationName: 'ST. HERMELIN',
-    commandCaption: 'Awaken Protagonist',
+    commandCaption: 'Portfolio Overview',
   },
   {
     id: 'p2',
     sectionId: 'p2-projects',
+    indexLabel: '02',
+    sectionTag: 'FEATURED WORK',
     numeral: 'II',
     gameLabel: 'PERSONA 2',
     subtitle: 'Innocent Sin / Eternal Punishment',
     navLabel: 'Projects',
     year: '1999',
     accentHex: '#e6b84c',
+    dayAccentHex: '#b45309',
+    darkAccentHex: '#e6b84c',
+    dayModeLabel: 'SUMARU DAY',
+    darkModeLabel: 'VELVET ABYSS',
     locationName: 'SUMARU CITY',
-    commandCaption: 'Inspect Rumors & Work',
+    commandCaption: 'Explore Projects',
   },
   {
     id: 'p3',
     sectionId: 'p3-about',
+    indexLabel: '03',
+    sectionTag: 'ABOUT & CRAFT',
     numeral: 'III',
     gameLabel: 'PERSONA 3',
     subtitle: 'Reload · Velvet & Cobalt',
     navLabel: 'About',
     year: '2006 / 24',
     accentHex: '#2ceeff',
+    dayAccentHex: '#0052cc',
+    darkAccentHex: '#18f2a2',
+    dayModeLabel: 'AFTER SCHOOL',
+    darkModeLabel: 'DARK HOUR',
     locationName: 'TATSUMI PORT',
-    commandCaption: 'View Status & Craft',
+    commandCaption: 'Craft & Philosophy',
   },
   {
     id: 'p4',
     sectionId: 'p4-experience',
+    indexLabel: '04',
+    sectionTag: 'EXPERIENCE',
     numeral: 'IV',
     gameLabel: 'PERSONA 4',
     subtitle: 'Golden · Midnight Channel',
     navLabel: 'Experience',
     year: '2008',
     accentHex: '#ffe600',
+    dayAccentHex: '#d97706',
+    darkAccentHex: '#ffe600',
+    dayModeLabel: 'SUNNY DAY',
+    darkModeLabel: 'MIDNIGHT TV',
     locationName: 'INABA TV WORLD',
-    commandCaption: 'Explore Social Links',
+    commandCaption: 'Internships & Roles',
   },
   {
     id: 'p5',
     sectionId: 'p5-contact',
+    indexLabel: '05',
+    sectionTag: 'CONTACT',
     numeral: 'V',
     gameLabel: 'PERSONA 5',
     subtitle: 'Royal · Phantom Thieves',
     navLabel: 'Contact',
     year: '2016',
     accentHex: '#e60012',
+    dayAccentHex: '#e60012',
+    darkAccentHex: '#ff2438',
+    dayModeLabel: 'SHIBUYA DAY',
+    darkModeLabel: 'METAVERSE',
     locationName: 'SHIBUYA METAVERSE',
-    commandCaption: 'Send Calling Card',
+    commandCaption: 'Get in Touch',
   },
 ];
 

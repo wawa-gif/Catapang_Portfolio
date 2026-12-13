@@ -14,8 +14,8 @@ const ERA_Z: Record<EraId, number> = {
 
 const MILESTONE_GATES = PERSONA_ERAS.map((era, idx) => ({
   z: idx * 120 + 22,
-  numeral: era.numeral,
-  hex: era.accentHex,
+  dayHex: era.dayAccentHex,
+  darkHex: era.darkAccentHex,
 }));
 
 interface RGB {
@@ -55,8 +55,61 @@ function rgba(c: RGB, alpha: number): string {
   return `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha.toFixed(3)})`;
 }
 
-const WORLD_PALETTES: WorldPalette[] = [
-  // Persona 1 (1996) — Cyber-Occult Obsidian & Phosphor Teal
+const LIGHT_PALETTES: WorldPalette[] = [
+  // P1 Real World — Cool Daylight Slate & Emerald-Teal
+  {
+    skyTop: hexToRgb('#dce6f5'),
+    skyBottom: hexToRgb('#edf2fc'),
+    floor: hexToRgb('#cfd9eb'),
+    rail: hexToRgb('#0d9488'),
+    accent: hexToRgb('#3b4b7a'),
+    frame: hexToRgb('#1e293b'),
+    particle: hexToRgb('#0d9488'),
+  },
+  // P2 Sumaru Day — Warm Parchment, Burgundy & Antique Gold
+  {
+    skyTop: hexToRgb('#f8f1e1'),
+    skyBottom: hexToRgb('#f1e4c9'),
+    floor: hexToRgb('#e3cfa8'),
+    rail: hexToRgb('#b45309'),
+    accent: hexToRgb('#9f1239'),
+    frame: hexToRgb('#4a1427'),
+    particle: hexToRgb('#b45309'),
+  },
+  // P3 After School — Radiant Cobalt & Crisp White
+  {
+    skyTop: hexToRgb('#1d4ed8'),
+    skyBottom: hexToRgb('#0a24a8'),
+    floor: hexToRgb('#092399'),
+    rail: hexToRgb('#38e8ff'),
+    accent: hexToRgb('#bae6fd'),
+    frame: hexToRgb('#ffffff'),
+    particle: hexToRgb('#bae6fd'),
+  },
+  // P4 Sunny Day — Canary Yellow & Ink Black
+  {
+    skyTop: hexToRgb('#f0c400'),
+    skyBottom: hexToRgb('#ffe600'),
+    floor: hexToRgb('#e2b400'),
+    rail: hexToRgb('#0a0a0c'),
+    accent: hexToRgb('#ffffff'),
+    frame: hexToRgb('#0a0a0c'),
+    particle: hexToRgb('#0a0a0c'),
+  },
+  // P5 Shibuya Day — High-Contrast Editorial Off-White & Crimson
+  {
+    skyTop: hexToRgb('#eae4da'),
+    skyBottom: hexToRgb('#f7f4ed'),
+    floor: hexToRgb('#dcd5ca'),
+    rail: hexToRgb('#e60012'),
+    accent: hexToRgb('#111116'),
+    frame: hexToRgb('#141418'),
+    particle: hexToRgb('#e60012'),
+  },
+];
+
+const DARK_PALETTES: WorldPalette[] = [
+  // P1 Alternate Realm — Cyber-Occult Obsidian & Phosphor Teal
   {
     skyTop: hexToRgb('#0b0818'),
     skyBottom: hexToRgb('#171230'),
@@ -66,7 +119,7 @@ const WORLD_PALETTES: WorldPalette[] = [
     frame: hexToRgb('#38f2c8'),
     particle: hexToRgb('#38f2c8'),
   },
-  // Persona 2 (1999) — Burgundy Noir, Crimson & Gold
+  // P2 Velvet Abyss — Burgundy Noir, Crimson & Gold
   {
     skyTop: hexToRgb('#140610'),
     skyBottom: hexToRgb('#240c1d'),
@@ -76,46 +129,39 @@ const WORLD_PALETTES: WorldPalette[] = [
     frame: hexToRgb('#e6b84c'),
     particle: hexToRgb('#ffd25a'),
   },
-  // Persona 3 Reload — Royal Cobalt & Electric Cyan
+  // P3 Dark Hour (00:00) — Eerie Midnight Emerald & Cold Cyan
   {
-    skyTop: hexToRgb('#0932d8'),
-    skyBottom: hexToRgb('#04158a'),
-    floor: hexToRgb('#051ea3'),
-    rail: hexToRgb('#2ceeff'),
-    accent: hexToRgb('#8af8ff'),
-    frame: hexToRgb('#ffffff'),
-    particle: hexToRgb('#8af8ff'),
+    skyTop: hexToRgb('#020a08'),
+    skyBottom: hexToRgb('#041a13'),
+    floor: hexToRgb('#02120d'),
+    rail: hexToRgb('#18f2a2'),
+    accent: hexToRgb('#2ceeff'),
+    frame: hexToRgb('#18f2a2'),
+    particle: hexToRgb('#6efcd0'),
   },
-  // Persona 4 Golden — Midnight Channel Yellow & Jet Black
+  // P4 Midnight TV — Foggy Pitch-Navy Static & Glowing Yellow
   {
-    skyTop: hexToRgb('#e6b800'),
-    skyBottom: hexToRgb('#ffe600'),
-    floor: hexToRgb('#d9ab00'),
-    rail: hexToRgb('#0a0a0c'),
-    accent: hexToRgb('#ffffff'),
-    frame: hexToRgb('#0a0a0c'),
-    particle: hexToRgb('#0a0a0c'),
+    skyTop: hexToRgb('#07090f'),
+    skyBottom: hexToRgb('#0e131e'),
+    floor: hexToRgb('#080b12'),
+    rail: hexToRgb('#ffe600'),
+    accent: hexToRgb('#64748b'),
+    frame: hexToRgb('#ffe600'),
+    particle: hexToRgb('#ffe600'),
   },
-  // Persona 5 Royal — Phantom Thieves Crimson & Black
+  // P5 Metaverse — Phantom Thieves Crimson & Pitch Black
   {
-    skyTop: hexToRgb('#80000b'),
-    skyBottom: hexToRgb('#d90416'),
-    floor: hexToRgb('#610008'),
+    skyTop: hexToRgb('#6b0009'),
+    skyBottom: hexToRgb('#c40014'),
+    floor: hexToRgb('#4a0006'),
     rail: hexToRgb('#ffffff'),
     accent: hexToRgb('#08080a'),
-    frame: hexToRgb('#08080a'),
+    frame: hexToRgb('#ffffff'),
     particle: hexToRgb('#ffffff'),
   },
 ];
 
-function samplePalette(eraFloat: number): WorldPalette {
-  const clamped = Math.max(0, Math.min(WORLD_PALETTES.length - 1, eraFloat));
-  const idx = Math.floor(clamped);
-  const nextIdx = Math.min(WORLD_PALETTES.length - 1, idx + 1);
-  const t = clamped - idx;
-  const a = WORLD_PALETTES[idx];
-  const b = WORLD_PALETTES[nextIdx];
-
+function lerpPalette(a: WorldPalette, b: WorldPalette, t: number): WorldPalette {
   return {
     skyTop: lerpRgb(a.skyTop, b.skyTop, t),
     skyBottom: lerpRgb(a.skyBottom, b.skyBottom, t),
@@ -127,16 +173,34 @@ function samplePalette(eraFloat: number): WorldPalette {
   };
 }
 
-export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
+function samplePalette(eraFloat: number, darkBlend: number): WorldPalette {
+  const clamped = Math.max(0, Math.min(LIGHT_PALETTES.length - 1, eraFloat));
+  const idx = Math.floor(clamped);
+  const nextIdx = Math.min(LIGHT_PALETTES.length - 1, idx + 1);
+  const t = clamped - idx;
+  const lightMix = lerpPalette(LIGHT_PALETTES[idx], LIGHT_PALETTES[nextIdx], t);
+  const darkMix = lerpPalette(DARK_PALETTES[idx], DARK_PALETTES[nextIdx], t);
+  return lerpPalette(lightMix, darkMix, darkBlend);
+}
+
+export default function PersonaPath3D({
+  activeEra,
+  isDark,
+}: {
+  activeEra: EraId;
+  isDark: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const targetZRef = useRef<number>(ERA_Z[activeEra]);
-  const onEraSnapRef = useRef<(() => void) | null>(null);
+  const targetDarkRef = useRef<number>(isDark ? 1 : 0);
+  const onSnapRef = useRef<(() => void) | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     targetZRef.current = ERA_Z[activeEra];
-    onEraSnapRef.current?.();
-  }, [activeEra]);
+    targetDarkRef.current = isDark ? 1 : 0;
+    onSnapRef.current?.();
+  }, [activeEra, isDark]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -154,6 +218,7 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
     let rafId = 0;
 
     let camZ = targetZRef.current;
+    let darkBlend = targetDarkRef.current;
     let distanceWalked = 0;
     let targetYaw = 0;
     let targetPitch = 0;
@@ -200,6 +265,9 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
       const vel = Math.abs(step);
       distanceWalked += vel * 0.22;
 
+      const darkDiff = targetDarkRef.current - darkBlend;
+      darkBlend += prefersReducedMotion || Math.abs(darkDiff) < 0.005 ? darkDiff : darkDiff * 0.14;
+
       yaw += (targetYaw - yaw) * 0.08;
       pitch += (targetPitch - pitch) * 0.08;
 
@@ -211,7 +279,7 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
         : Math.cos(distanceWalked * 0.22) * Math.min(vel * 0.42, 3.2);
 
       const eraFloat = (camZ / MAX_Z) * 4;
-      const pal = samplePalette(eraFloat);
+      const pal = samplePalette(eraFloat, darkBlend);
 
       const vpX = width * 0.5 - yaw - bobX;
       const vpY = height * 0.46 - pitch + bobY;
@@ -245,6 +313,33 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
       portalGlow.addColorStop(1, rgba(pal.skyBottom, 0));
       ctx.fillStyle = portalGlow;
       ctx.fillRect(0, 0, width, height);
+
+      // 2b. Persona 3 Dark Hour Midnight 12-Tick Clock Ring when Dark Mode is active around Section 03
+      if (darkBlend > 0.08 && eraFloat > 1.35 && eraFloat < 2.65) {
+        const proximity = 1 - Math.min(1, Math.abs(eraFloat - 2.0) / 0.65);
+        const clockAlpha = darkBlend * proximity * 0.32;
+        if (clockAlpha > 0.01) {
+          const ringR = Math.min(width, height) * 0.22;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(vpX, vpY, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(hexToRgb('#18f2a2'), clockAlpha);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          for (let h = 0; h < 12; h++) {
+            const ang = (h / 12) * Math.PI * 2 - Math.PI / 2;
+            const rIn = h === 0 ? ringR * 0.82 : ringR * 0.88;
+            ctx.beginPath();
+            ctx.moveTo(vpX + Math.cos(ang) * rIn, vpY + Math.sin(ang) * rIn);
+            ctx.lineTo(vpX + Math.cos(ang) * ringR, vpY + Math.sin(ang) * ringR);
+            ctx.strokeStyle = rgba(hexToRgb(h === 0 ? '#2ceeff' : '#18f2a2'), clockAlpha * 1.4);
+            ctx.lineWidth = h === 0 ? 3 : 1.5;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
 
       // 3. 3D Floor Plane & Converging Walkway Rails (wy = +92)
       const floorY = 92;
@@ -315,7 +410,7 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
         if (fog <= 0.02) continue;
 
         const portalEra = (pz / MAX_Z) * 4;
-        const pPal = samplePalette(portalEra);
+        const pPal = samplePalette(portalEra, darkBlend);
 
         // Tilted Palace frame angle in Persona 5 section
         const p5Tilt = portalEra > 3.2 ? ((pz / PORTAL_STEP) % 2 === 0 ? 10 : -10) : 0;
@@ -346,13 +441,16 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
         ctx.lineTo(itl.x, itl.y);
         ctx.lineTo(itr.x, itr.y);
         ctx.lineTo(ibr.x, ibr.y);
-        ctx.strokeStyle = rgba(pPal.rail, fog * 0.45);
+        ctx.strokeStyle = rgba(
+          portalEra > 3.2 && darkBlend > 0.35 ? hexToRgb('#ff2438') : pPal.rail,
+          fog * (portalEra > 3.2 && darkBlend > 0.35 ? 0.68 : 0.45)
+        );
         ctx.lineWidth = Math.max(0.8, fog * 2.0);
         ctx.stroke();
 
-        // Era-Specific 3D Side Wall Props
+        // Section-Specific 3D Side Wall Props
         if (portalEra >= 2.55 && portalEra <= 3.55) {
-          // Persona 4 Midnight Channel: Floating 3D TV Screens flanking the path
+          // Floating 3D TV Screens flanking the path (eerie Midnight TV glow in Dark Mode)
           const tvSide = (Math.round(pz / PORTAL_STEP) % 2 === 0 ? -1 : 1) * 144;
           const tvTopL = project(tvSide - 22, -28, pz);
           const tvTopR = project(tvSide + 22, -28, pz);
@@ -365,13 +463,16 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
           ctx.lineTo(tvBotR.x, tvBotR.y);
           ctx.lineTo(tvBotL.x, tvBotL.y);
           ctx.closePath();
-          ctx.fillStyle = rgba(pPal.frame, fog * 0.85);
+          ctx.fillStyle =
+            darkBlend > 0.25
+              ? rgba(hexToRgb('#ffe600'), fog * 0.26 * darkBlend)
+              : rgba(pPal.frame, fog * 0.85);
           ctx.fill();
-          ctx.strokeStyle = rgba(pPal.accent, fog * 0.7);
+          ctx.strokeStyle = rgba(darkBlend > 0.25 ? pPal.rail : pPal.accent, fog * 0.78);
           ctx.lineWidth = Math.max(1, fog * 2);
           ctx.stroke();
         } else if (portalEra >= 1.55 && portalEra < 2.55) {
-          // Persona 3 Tartarus: Glowing Side Light Pylons
+          // Tall Side Light Pylons
           for (const side of [-112, 112]) {
             const topP = project(side, -65, pz);
             const botP = project(side, floorY - 12, pz);
@@ -385,12 +486,12 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
         }
       }
 
-      // 4b. Glowing Era Milestone Gateways along Z
+      // 4b. Glowing Section Milestone Gateways along Z
       for (const gate of MILESTONE_GATES) {
         const dz = gate.z - camZ;
         if (dz <= 4 || dz >= DRAW_DIST) continue;
         const fog = Math.max(0, Math.min(1, 1 - dz / DRAW_DIST));
-        const rgb = hexToRgb(gate.hex);
+        const rgb = lerpRgb(hexToRgb(gate.dayHex), hexToRgb(gate.darkHex), darkBlend);
 
         const gbl = project(-132, floorY, gate.z);
         const gtl = project(-132, -106, gate.z);
@@ -441,16 +542,17 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
       drawScene(0);
       const snapAndDraw = () => {
         camZ = targetZRef.current;
+        darkBlend = targetDarkRef.current;
         drawScene(0);
       };
-      onEraSnapRef.current = snapAndDraw;
+      onSnapRef.current = snapAndDraw;
       const onResizeStatic = () => {
         resize();
         drawScene(0);
       };
       window.addEventListener('resize', onResizeStatic);
       return () => {
-        onEraSnapRef.current = null;
+        onSnapRef.current = null;
         window.removeEventListener('resize', onResizeStatic);
         window.removeEventListener('resize', resize);
         window.removeEventListener('pointermove', onPointerMove);
@@ -467,7 +569,7 @@ export default function PersonaPath3D({ activeEra }: { activeEra: EraId }) {
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
-      onEraSnapRef.current = null;
+      onSnapRef.current = null;
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);

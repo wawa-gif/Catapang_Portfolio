@@ -144,7 +144,7 @@ export default function PersonaBackdrop({ activeEra }: { activeEra: EraId }) {
           className="absolute inset-0 h-full w-full opacity-90"
         >
           <polygon points="1080,-20 1460,-20 1460,420 960,160" fill="#08080a" />
-          <polygon points="-40,560 440,920 -40,920" fill="#08080a" />
+          <polygon points="-40,260 560,920 -40,920" fill="#08080a" />
           <polygon points="880,920 1460,640 1460,920" fill="#08080a" />
           <polygon points="740,-20 795,-20 620,920 575,920" fill="#08080a" fillOpacity="0.28" />
         </svg>

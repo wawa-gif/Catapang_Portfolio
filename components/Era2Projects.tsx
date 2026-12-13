@@ -1,0 +1,227 @@
+'use client';
+
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiX } from 'react-icons/fi';
+import { projects } from '@/lib/portfolio-data';
+
+export default function Era2Projects() {
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const selectedProject = selectedIndex !== null ? projects[selectedIndex] : null;
+
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedIndex(null);
+      if (e.key === 'ArrowRight') {
+        setSelectedIndex((prev) => (prev === null ? 0 : (prev + 1) % projects.length));
+      }
+      if (e.key === 'ArrowLeft') {
+        setSelectedIndex((prev) =>
+          prev === null ? 0 : (prev - 1 + projects.length) % projects.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedIndex]);
+
+  const cycleProject = (delta: number) => {
+    setSelectedIndex((prev) =>
+      prev === null ? 0 : (prev + delta + projects.length) % projects.length
+    );
+  };
+
+  return (
+    <section id="p2-projects" className="era-section-shell relative">
+      <div className="mx-auto w-full max-w-6xl">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55 }}
+          className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#e6b84c]/40 pb-5"
+        >
+          <div>
+            <span className="inline-block border border-[#e6b84c] bg-[#c41e3a] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.25em] text-[#fff5e4]">
+              ERA II // PERSONA 2 · 1999 — RUMOR COMPENDIUM
+            </span>
+            <h2 className="mt-3 font-display text-4xl font-black uppercase tracking-wide text-[#fff5e4] drop-shadow-[3px_3px_0_#0a0308] sm:text-5xl">
+              FEATURED PROJECTS
+            </h2>
+          </div>
+
+          <a
+            href="#p5-contact"
+            className="p2-bevel border border-[#e6b84c]/70 bg-[#1a0710]/90 px-5 py-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#e6b84c] transition hover:bg-[#e6b84c] hover:text-[#1a0710]"
+          >
+            REQUEST BRIEF →
+          </a>
+        </motion.div>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          {projects.map((project, idx) => (
+            <motion.article
+              key={project.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.5, delay: idx * 0.1 }}
+              className="p2-bevel group flex flex-col justify-between border-2 border-[#e6b84c]/55 bg-gradient-to-b from-[#230b1a]/95 to-[#12081c]/95 p-6 text-[#fff5e4] shadow-[6px_6px_0_#08030a] transition-all duration-200 hover:-translate-y-1 hover:border-[#e6b84c]"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-3 border-b border-[#e6b84c]/30 pb-4">
+                  <div>
+                    <span className="inline-block bg-[#c41e3a] px-2.5 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#fff5e4]">
+                      ARCANA {project.arcanaNumber} // {project.arcanaName}
+                    </span>
+                    <p className="mt-2 font-mono text-xs text-[#e6b84c]">
+                      {project.category} · {project.year}
+                    </p>
+                  </div>
+                  <span className="font-display text-2xl font-black italic text-[#e6b84c]/80">
+                    0{idx + 1}
+                  </span>
+                </div>
+
+                <h3 className="mt-5 font-display text-3xl font-black uppercase tracking-wide text-[#fff5e4] group-hover:text-[#e6b84c]">
+                  {project.title}
+                </h3>
+                <p className="mt-3 font-serif text-sm leading-relaxed text-[#f0dec0]">
+                  {project.summary}
+                </p>
+              </div>
+
+              <div className="mt-6">
+                <div className="flex flex-wrap gap-1.5">
+                  {project.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="border border-[#e6b84c]/40 bg-[#0d0514]/80 px-2.5 py-0.5 font-mono text-[0.68rem] uppercase text-[#e6b84c]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(idx)}
+                  className="p2-bevel mt-5 flex w-full items-center justify-between border border-[#e6b84c] bg-[#c41e3a] px-4 py-2.5 font-display text-base font-extrabold uppercase tracking-wider text-[#fff5e4] transition hover:bg-[#e6b84c] hover:text-[#1a0710]"
+                >
+                  <span>INSPECT RUMOR</span>
+                  <FiArrowUpRight size={17} />
+                </button>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+
+      {/* Persona 2 Velvet Dialog Modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedIndex(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="p2-modal-title"
+          >
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.22 }}
+              onClick={(e) => e.stopPropagation()}
+              className="p2-bevel w-full max-w-xl border-2 border-[#e6b84c] bg-[#1a0815] p-6 text-[#fff5e4] shadow-[10px_10px_0_#070208] sm:p-8"
+            >
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => cycleProject(-1)}
+                    className="inline-flex items-center gap-1 border border-[#e6b84c]/70 bg-[#2a0c1e] px-3 py-1 font-mono text-xs font-bold text-[#e6b84c] hover:bg-[#e6b84c] hover:text-[#1a0815]"
+                  >
+                    <FiChevronLeft size={14} />
+                    <span>PREV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cycleProject(1)}
+                    className="inline-flex items-center gap-1 border border-[#e6b84c]/70 bg-[#2a0c1e] px-3 py-1 font-mono text-xs font-bold text-[#e6b84c] hover:bg-[#e6b84c] hover:text-[#1a0815]"
+                  >
+                    <span>NEXT</span>
+                    <FiChevronRight size={14} />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(null)}
+                  aria-label="Close project details"
+                  className="border border-[#e6b84c]/60 p-2 text-[#fff5e4] hover:border-[#e6b84c] hover:text-[#e6b84c]"
+                >
+                  <FiX size={18} />
+                </button>
+              </div>
+
+              <div className="border-b border-[#e6b84c]/35 pb-4">
+                <span className="inline-block bg-[#c41e3a] px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-widest">
+                  ARCANA {selectedProject.arcanaNumber} // {selectedProject.arcanaName}
+                </span>
+                <h3
+                  id="p2-modal-title"
+                  className="mt-2 font-display text-4xl font-black uppercase text-[#fff5e4]"
+                >
+                  {selectedProject.title}
+                </h3>
+                <p className="mt-1 font-mono text-xs text-[#e6b84c]">
+                  {selectedProject.category} · {selectedProject.year}
+                </p>
+              </div>
+
+              <p className="mt-4 font-serif text-base leading-relaxed text-[#f7ebd4]">
+                {selectedProject.summary}
+              </p>
+
+              <ul className="mt-5 space-y-2 border-t border-[#e6b84c]/30 pt-4 font-serif text-sm text-[#e8d5b3]">
+                {selectedProject.focusNotes.map((note) => (
+                  <li key={note} className="flex items-start gap-2.5">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rotate-45 bg-[#e6b84c]" />
+                    <span>{note}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6b84c]/30 pt-4">
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedProject.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="border border-[#e6b84c]/50 px-2.5 py-0.5 font-mono text-xs text-[#e6b84c]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <a
+                  href="#p5-contact"
+                  onClick={() => setSelectedIndex(null)}
+                  className="p2-bevel bg-[#e6b84c] px-5 py-2 font-display text-base font-black uppercase tracking-wider text-[#1a0815]"
+                >
+                  DISCUSS WORK →
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

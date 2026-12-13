@@ -31,6 +31,14 @@ const TOP_PILL_DARK: Record<EraId, string> = {
 
 const THEME_STORAGE_KEY = 'catapang-theme';
 
+const CURVE_SIDE: Record<EraId, number> = {
+  p1: -1,
+  p2: 1,
+  p3: -1,
+  p4: 1,
+  p5: -1,
+};
+
 export default function PersonaPortfolio() {
   const [activeEra, setActiveEra] = useState<EraId>('p1');
   const [direction, setDirection] = useState<number>(1);
@@ -182,6 +190,7 @@ export default function PersonaPortfolio() {
   const pillStyle = (isDark ? TOP_PILL_DARK : TOP_PILL_LIGHT)[activeEra];
   const currentModeLabel = isDark ? currentMeta.darkModeLabel : currentMeta.dayModeLabel;
   const flashHex = isDark ? currentMeta.darkAccentHex : currentMeta.dayAccentHex;
+  const curveSide = CURVE_SIDE[activeEra];
 
   return (
     <div
@@ -314,12 +323,14 @@ export default function PersonaPortfolio() {
                     : {
                         opacity: 0,
                         scale: direction >= 0 ? 0.86 : 1.12,
+                        x: direction >= 0 ? curveSide * 44 : -curveSide * 44,
                         y: direction >= 0 ? 22 : -22,
                       }
                 }
                 animate={{
                   opacity: 1,
                   scale: 1,
+                  x: 0,
                   y: 0,
                   transition: {
                     duration: prefersReducedMotion ? 0.15 : 0.36,
@@ -332,6 +343,7 @@ export default function PersonaPortfolio() {
                     : {
                         opacity: 0,
                         scale: direction >= 0 ? 1.12 : 0.86,
+                        x: direction >= 0 ? -curveSide * 44 : curveSide * 44,
                         y: direction >= 0 ? -18 : 18,
                         pointerEvents: 'none',
                         transition: {

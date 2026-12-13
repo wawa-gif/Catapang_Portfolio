@@ -12,6 +12,16 @@ const ERA_Z: Record<EraId, number> = {
   p5: 480,
 };
 
+const pathX = (z: number) =>
+  Math.sin(z * 0.0135) * 28 + Math.sin(z * 0.023 + 0.7) * 13;
+const pathDX = (z: number) =>
+  Math.cos(z * 0.0135) * (28 * 0.0135) + Math.cos(z * 0.023 + 0.7) * (13 * 0.023);
+const pathDDX = (z: number) =>
+  -Math.sin(z * 0.0135) * (28 * 0.0135 * 0.0135) -
+  Math.sin(z * 0.023 + 0.7) * (13 * 0.023 * 0.023);
+const pathY = (z: number) => Math.sin(z * 0.011 + 0.4) * 12;
+const pathDY = (z: number) => Math.cos(z * 0.011 + 0.4) * (12 * 0.011);
+
 const MILESTONE_GATES = PERSONA_ERAS.map((era, idx) => ({
   z: idx * 120 + 22,
   dayHex: era.dayAccentHex,
@@ -219,6 +229,7 @@ export default function PersonaPath3D({
 
     let camZ = targetZRef.current;
     let darkBlend = targetDarkRef.current;
+    let roll = 0;
     let distanceWalked = 0;
     let targetYaw = 0;
     let targetPitch = 0;
@@ -286,16 +297,38 @@ export default function PersonaPath3D({
       const focalBoost = prefersReducedMotion ? 0 : Math.min(vel * 6.5, 48);
       const focal = Math.min(width, height) * 0.72 + focalBoost;
 
+      const camX = pathX(camZ);
+      const camY = pathY(camZ);
+      const camDX = pathDX(camZ);
+      const camDY = pathDY(camZ);
+      const curvature = pathDDX(camZ);
+
+      const targetRoll = prefersReducedMotion
+        ? 0
+        : Math.max(-0.075, Math.min(0.075, curvature * step * 1.8));
+      roll += (targetRoll - roll) * (prefersReducedMotion ? 1 : 0.14);
+      const cosRoll = Math.cos(roll);
+      const sinRoll = Math.sin(roll);
+
       const project = (wx: number, wy: number, wz: number) => {
         const dz = wz - camZ;
         const scale = focal / dz;
+        const relX = wx + (pathX(wz) - camX - camDX * dz);
+        const relY = wy + (pathY(wz) - camY - camDY * dz);
+        const sx = relX * scale;
+        const sy = relY * scale;
         return {
-          x: vpX + wx * scale,
-          y: vpY + wy * scale,
+          x: vpX + sx * cosRoll - sy * sinRoll,
+          y: vpY + sx * sinRoll + sy * cosRoll,
           scale,
           dz,
         };
       };
+
+      const farZ = camZ + DRAW_DIST;
+      const farCenter = project(0, 0, farZ);
+      const portalX = farCenter.x;
+      const portalY = farCenter.y;
 
       // 1. Sky / Void Backdrop Gradient
       const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -305,9 +338,16 @@ export default function PersonaPath3D({
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Horizon Vanishing-Point Portal Glow
+      // 2. Horizon Vanishing-Point Portal Glow anchored to the curve ahead
       const glowRadius = Math.max(width, height) * 0.45;
-      const portalGlow = ctx.createRadialGradient(vpX, vpY, 6, vpX, vpY, glowRadius);
+      const portalGlow = ctx.createRadialGradient(
+        portalX,
+        portalY,
+        6,
+        portalX,
+        portalY,
+        glowRadius
+      );
       portalGlow.addColorStop(0, rgba(pal.rail, 0.36));
       portalGlow.addColorStop(0.35, rgba(pal.accent, 0.14));
       portalGlow.addColorStop(1, rgba(pal.skyBottom, 0));
@@ -322,7 +362,7 @@ export default function PersonaPath3D({
           const ringR = Math.min(width, height) * 0.22;
           ctx.save();
           ctx.beginPath();
-          ctx.arc(vpX, vpY, ringR, 0, Math.PI * 2);
+          ctx.arc(portalX, portalY, ringR, 0, Math.PI * 2);
           ctx.strokeStyle = rgba(hexToRgb('#18f2a2'), clockAlpha);
           ctx.lineWidth = 2;
           ctx.stroke();
@@ -331,8 +371,8 @@ export default function PersonaPath3D({
             const ang = (h / 12) * Math.PI * 2 - Math.PI / 2;
             const rIn = h === 0 ? ringR * 0.82 : ringR * 0.88;
             ctx.beginPath();
-            ctx.moveTo(vpX + Math.cos(ang) * rIn, vpY + Math.sin(ang) * rIn);
-            ctx.lineTo(vpX + Math.cos(ang) * ringR, vpY + Math.sin(ang) * ringR);
+            ctx.moveTo(portalX + Math.cos(ang) * rIn, portalY + Math.sin(ang) * rIn);
+            ctx.lineTo(portalX + Math.cos(ang) * ringR, portalY + Math.sin(ang) * ringR);
             ctx.strokeStyle = rgba(hexToRgb(h === 0 ? '#2ceeff' : '#18f2a2'), clockAlpha * 1.4);
             ctx.lineWidth = h === 0 ? 3 : 1.5;
             ctx.stroke();
@@ -341,34 +381,40 @@ export default function PersonaPath3D({
         }
       }
 
-      // 3. 3D Floor Plane & Converging Walkway Rails (wy = +92)
+      // 3. Curved 3D Floor Plane & Spline Walkway Rails (wy = +92)
       const floorY = 92;
-      const farZ = camZ + DRAW_DIST;
       const nearZ = camZ + 2.5;
-
-      const flFar = project(-360, floorY, farZ);
-      const frFar = project(360, floorY, farZ);
-      const flNear = project(-360, floorY, nearZ);
-      const frNear = project(360, floorY, nearZ);
+      const FLOOR_SEGMENTS = 28;
+      const floorZs: number[] = [];
+      for (let i = 0; i <= FLOOR_SEGMENTS; i++) {
+        const u = i / FLOOR_SEGMENTS;
+        floorZs.push(nearZ + (farZ - nearZ) * u * u);
+      }
 
       ctx.beginPath();
-      ctx.moveTo(flFar.x, flFar.y);
-      ctx.lineTo(frFar.x, frFar.y);
-      ctx.lineTo(frNear.x, frNear.y);
-      ctx.lineTo(flNear.x, flNear.y);
+      for (let i = 0; i < floorZs.length; i++) {
+        const pt = project(-360, floorY, floorZs[i]);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      for (let i = floorZs.length - 1; i >= 0; i--) {
+        const pt = project(360, floorY, floorZs[i]);
+        ctx.lineTo(pt.x, pt.y);
+      }
       ctx.closePath();
       ctx.fillStyle = rgba(pal.floor, 0.92);
       ctx.fill();
 
-      // Perspective Longitudinal Floor Rails
+      // Perspective Longitudinal Curved Floor Rails
       const railXs = [-160, -105, -52, 0, 52, 105, 160];
       for (const rx of railXs) {
-        const pFar = project(rx, floorY, farZ);
-        const pNear = project(rx, floorY, nearZ);
         const isMainRail = Math.abs(rx) === 105;
         ctx.beginPath();
-        ctx.moveTo(pFar.x, pFar.y);
-        ctx.lineTo(pNear.x, pNear.y);
+        for (let i = 0; i < floorZs.length; i++) {
+          const pt = project(rx, floorY, floorZs[i]);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
         ctx.strokeStyle = isMainRail ? rgba(pal.rail, 0.72) : rgba(pal.accent, 0.24);
         ctx.lineWidth = isMainRail ? 2.6 : 1.1;
         ctx.stroke();
@@ -543,6 +589,7 @@ export default function PersonaPath3D({
       const snapAndDraw = () => {
         camZ = targetZRef.current;
         darkBlend = targetDarkRef.current;
+        roll = 0;
         drawScene(0);
       };
       onSnapRef.current = snapAndDraw;

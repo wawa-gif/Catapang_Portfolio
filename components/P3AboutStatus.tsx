@@ -154,10 +154,10 @@ export default function P3AboutStatus() {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mb-10 border-b border-[var(--p3-border)] pb-5"
         >
-          <span className="p3-clip-slant-both inline-block bg-[var(--p3-primary)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white">
+          <span className="p3-clip-slant-both inline-block bg-[var(--p3-crimson)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white shadow-[3px_3px_0_var(--p3-black)]">
             02 // STATUS
           </span>
-          <h2 className="p3-text-shadow mt-3 max-w-3xl font-display text-4xl font-black italic uppercase tracking-tight text-p3-ink sm:text-5xl">
+          <h2 className="p3-outline-title mt-3 max-w-3xl font-display text-4xl font-black italic uppercase tracking-tight text-white sm:text-5xl">
             {portfolioIdentity.aboutHeading}
           </h2>
         </motion.div>
@@ -190,7 +190,7 @@ export default function P3AboutStatus() {
                 {portfolioIdentity.coreArsenal.map((tech) => (
                   <span
                     key={tech}
-                    className="p3-clip-slant-both bg-[var(--p3-primary)] px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-white"
+                    className="p3-white-box px-4 py-1.5 font-mono text-xs font-extrabold uppercase tracking-widest"
                   >
                     {tech}
                   </span>

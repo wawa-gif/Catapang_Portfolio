@@ -63,10 +63,10 @@ export default function P3Projects() {
           className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--p3-border)] pb-5"
         >
           <div>
-            <span className="p3-clip-slant-both inline-block bg-[var(--p3-primary)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white">
+            <span className="p3-clip-slant-both inline-block bg-[var(--p3-crimson)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white shadow-[3px_3px_0_var(--p3-black)]">
               01 // COMPENDIUM
             </span>
-            <h2 className="p3-text-shadow mt-3 font-display text-4xl font-black italic uppercase tracking-tight text-p3-ink sm:text-5xl">
+            <h2 className="p3-outline-title mt-3 font-display text-4xl font-black italic uppercase tracking-tight text-white sm:text-5xl">
               FEATURED PROJECTS
             </h2>
           </div>
@@ -137,7 +137,7 @@ export default function P3Projects() {
                 <button
                   type="button"
                   onClick={() => setSelectedProject(project)}
-                  className="p3-clip-slant mt-5 flex w-full items-center justify-between bg-[var(--p3-primary)]/90 px-4 py-2.5 font-display text-base font-extrabold italic uppercase tracking-wider text-white transition hover:bg-[var(--p3-accent)] hover:text-[var(--p3-selection-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
+                  className="p3-wedge mt-5 flex w-full items-center justify-between bg-[var(--p3-primary)] px-5 py-2.5 font-display text-base font-extrabold italic uppercase tracking-wider text-white shadow-[3px_3px_0_var(--p3-black)] transition hover:bg-[var(--p3-white)] hover:text-[var(--p3-crimson)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
                 >
                   <span>INSPECT RECORD</span>
                   <FiArrowUpRight size={17} />
@@ -229,7 +229,7 @@ export default function P3Projects() {
                 <a
                   href="#contact"
                   onClick={() => setSelectedProject(null)}
-                  className="p3-clip-slant-both bg-[var(--p3-accent)] px-5 py-2 font-display text-base font-extrabold italic uppercase tracking-wider text-[var(--p3-selection-ink)]"
+                  className="p3-wedge bg-[var(--p3-white)] px-6 py-2 font-display text-base font-black italic uppercase tracking-wider text-[var(--p3-crimson)] shadow-[3px_3px_0_var(--p3-black)]"
                 >
                   DISCUSS WORK →
                 </a>

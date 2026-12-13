@@ -8,38 +8,44 @@
   --font-display: 'Barlow Condensed', sans-serif;
   --font-sans: 'Space Grotesk', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --p3-bg: #030b1e;
-  --p3-bg-mid: #06183d;
-  --p3-bg-deep: #0a2b6e;
-  --p3-surface: rgba(6, 22, 58, 0.56);
-  --p3-surface-2: rgba(10, 34, 88, 0.72);
-  --p3-primary: #1254ff;
-  --p3-accent: #33ecff;
-  --p3-ink: #f5faff;
-  --p3-muted: #9ec5f8;
-  --p3-border: rgba(51, 236, 255, 0.34);
-  --p3-shadow: rgba(0, 6, 24, 0.75);
-  --p3-shadow-accent: rgba(51, 236, 255, 0.45);
-  --p3-selection-bg: #33ecff;
-  --p3-selection-ink: #030b1e;
+  --p3-bg: #0b31c9;
+  --p3-bg-mid: #1248f0;
+  --p3-bg-deep: #061c78;
+  --p3-surface: rgba(6, 22, 96, 0.86);
+  --p3-surface-2: rgba(10, 34, 138, 0.92);
+  --p3-primary: #1350ff;
+  --p3-accent: #38f4ff;
+  --p3-crimson: #e6192e;
+  --p3-white: #ffffff;
+  --p3-black: #070a14;
+  --p3-ink: #ffffff;
+  --p3-muted: #bfe8ff;
+  --p3-border: rgba(56, 244, 255, 0.55);
+  --p3-shadow: #060b24;
+  --p3-shadow-accent: rgba(56, 244, 255, 0.55);
+  --p3-selection-bg: #38f4ff;
+  --p3-selection-ink: #060b24;
 }
 
 [data-theme='dark-hour'] {
   color-scheme: dark;
-  --p3-bg: #030a06;
-  --p3-bg-mid: #071d11;
-  --p3-bg-deep: #0c331d;
-  --p3-surface: rgba(5, 22, 13, 0.62);
-  --p3-surface-2: rgba(9, 36, 21, 0.78);
-  --p3-primary: #1ee87a;
-  --p3-accent: #c6ff4d;
-  --p3-ink: #ecfff4;
-  --p3-muted: #8ec9a8;
-  --p3-border: rgba(198, 255, 77, 0.36);
-  --p3-shadow: rgba(0, 10, 4, 0.82);
-  --p3-shadow-accent: rgba(198, 255, 77, 0.45);
-  --p3-selection-bg: #c6ff4d;
-  --p3-selection-ink: #030a06;
+  --p3-bg: #042112;
+  --p3-bg-mid: #093d22;
+  --p3-bg-deep: #02120a;
+  --p3-surface: rgba(3, 24, 13, 0.88);
+  --p3-surface-2: rgba(6, 38, 21, 0.94);
+  --p3-primary: #16c968;
+  --p3-accent: #46ff96;
+  --p3-crimson: #d8ff4d;
+  --p3-white: #f0fff6;
+  --p3-black: #020a05;
+  --p3-ink: #f0fff6;
+  --p3-muted: #a3e8c2;
+  --p3-border: rgba(70, 255, 150, 0.55);
+  --p3-shadow: #020a05;
+  --p3-shadow-accent: rgba(70, 255, 150, 0.55);
+  --p3-selection-bg: #d8ff4d;
+  --p3-selection-ink: #020a05;
 }
 
 html {
@@ -72,12 +78,20 @@ body {
     clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
   }
 
-  .p3-text-shadow {
-    text-shadow: 3px 3px 0 var(--p3-primary), 6px 6px 0 rgba(0, 0, 0, 0.42);
+  .p3-wedge {
+    clip-path: polygon(7% 0%, 100% 0%, 91% 100%, 0% 100%);
   }
 
-  .p3-text-shadow-accent {
-    text-shadow: 2px 2px 0 var(--p3-accent);
+  .p3-text-shadow {
+    text-shadow: 3px 3px 0 var(--p3-black), 6px 6px 0 rgba(0, 0, 0, 0.38);
+  }
+
+  .p3-outline-title {
+    text-shadow: 3px 3px 0 var(--p3-black), 6px 6px 0 var(--p3-crimson);
+  }
+
+  .p3-slash-text {
+    text-shadow: -2px 2px 0 var(--p3-black);
   }
 }
 
@@ -88,18 +102,25 @@ body {
 
   .p3-panel {
     background-color: var(--p3-surface);
-    border: 1px solid var(--p3-border);
-    box-shadow: 8px 8px 0 var(--p3-shadow);
+    border: 1.5px solid var(--p3-border);
+    box-shadow: 6px 6px 0 var(--p3-shadow);
     backdrop-filter: blur(10px);
     transition: background-color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+  }
+
+  .p3-white-box {
+    background-color: var(--p3-white);
+    border: 1.5px solid var(--p3-black);
+    color: var(--p3-black);
+    box-shadow: 5px 5px 0 var(--p3-black);
   }
 }
 
 .p3-dark-hour-scanlines {
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(198, 255, 77, 0.04) 0px,
-    rgba(198, 255, 77, 0.04) 1px,
+    rgba(216, 255, 77, 0.045) 0px,
+    rgba(216, 255, 77, 0.045) 1px,
     transparent 1px,
     transparent 4px
   );

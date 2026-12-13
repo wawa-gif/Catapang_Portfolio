@@ -6,8 +6,11 @@ import { useEffect, useState } from 'react';
 import { FiMenu, FiX } from 'react-icons/fi';
 import { navItems, portfolioIdentity } from '@/lib/portfolio-data';
 
+const STAGGER_OFFSETS = ['ml-0', 'ml-2', 'ml-4', 'ml-2', 'ml-0'];
+
 export default function P3Navigation({ activeSection }: { activeSection: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -26,47 +29,62 @@ export default function P3Navigation({ activeSection }: { activeSection: string 
   }, [mobileOpen]);
 
   const isDarkHour = mounted && resolvedTheme === 'dark-hour';
+  const highlightedId = hoveredId ?? activeSection;
 
   return (
-    <header className="fixed left-3 top-3 z-50 sm:left-5 sm:top-4">
-      <div className="flex items-center gap-2">
-        {/* Monogram Badge */}
+    <>
+      {/* Desktop Left-Side Stacked Tilted P3R Command Menu (Screenshot 1) */}
+      <aside
+        aria-label="Primary Persona 3 Reload navigation"
+        className="fixed left-4 top-5 z-40 hidden flex-col items-start lg:flex xl:left-16"
+      >
+        {/* Crisp White Status Plate (echoing ¥ 22,450 wallet box) */}
         <a
           href="#home"
-          className="p3-clip-slant-both flex items-center gap-2 border border-[var(--p3-accent)]/60 bg-[var(--p3-primary)] px-4 py-2 font-display text-lg font-black italic tracking-wider text-white shadow-[4px_4px_0px_var(--p3-shadow)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
+          className="p3-white-box mb-6 block px-4 py-2 transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
         >
-          <span>{portfolioIdentity.monogram}</span>
+          <p className="font-mono text-sm font-extrabold tracking-wider leading-none">
+            {portfolioIdentity.monogram} // PH
+          </p>
+          <p className="mt-1 font-mono text-[0.62rem] font-semibold tracking-wide opacity-80">
+            creative developer
+          </p>
         </a>
 
-        {/* Desktop P3R Slanted Command Rail */}
+        {/* Stacked Tilted Command List */}
         <nav
-          aria-label="Primary navigation"
-          className="p3-panel p3-clip-slant-both hidden items-center gap-1 px-4 py-1.5 lg:flex"
+          className="flex -rotate-6 flex-col items-start gap-0.5"
+          onMouseLeave={() => setHoveredId(null)}
         >
-          {navItems.map((item) => {
-            const isActive = activeSection === item.id;
+          {navItems.map((item, idx) => {
+            const isHighlighted = highlightedId === item.id;
             return (
               <a
                 key={item.id}
                 href={item.href}
-                className="relative px-3.5 py-1.5 font-display text-sm font-bold italic tracking-[0.14em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
+                onMouseEnter={() => setHoveredId(item.id)}
+                onFocus={() => setHoveredId(item.id)}
+                onBlur={() => setHoveredId(null)}
+                className={`group relative inline-flex items-center px-4 py-0.5 font-display text-[1.95rem] font-black italic uppercase leading-[1.05] tracking-tight transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)] ${
+                  STAGGER_OFFSETS[idx] ?? ''
+                } ${isHighlighted ? 'z-10 scale-110' : 'hover:scale-105'}`}
               >
-                {isActive && (
+                {isHighlighted && (
                   <motion.span
-                    layoutId="p3-active-nav"
+                    layoutId="p3-active-wedge"
                     transition={
                       prefersReducedMotion
                         ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 32 }
+                        : { type: 'spring', stiffness: 480, damping: 32 }
                     }
-                    className="p3-clip-slant-both absolute inset-0 bg-[var(--p3-accent)]"
+                    className="p3-wedge absolute -inset-x-2 -inset-y-0.5 bg-[var(--p3-white)] shadow-[4px_4px_0px_var(--p3-black)]"
                   />
                 )}
                 <span
-                  className={`relative z-10 ${
-                    isActive
-                      ? 'text-[var(--p3-selection-ink)]'
-                      : 'text-p3-ink/85 hover:text-p3-accent'
+                  className={`relative z-10 transition-colors ${
+                    isHighlighted
+                      ? 'p3-slash-text text-[var(--p3-crimson)]'
+                      : 'text-[var(--p3-accent)] drop-shadow-[2px_2px_0_rgba(6,11,36,0.9)] group-hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -75,62 +93,72 @@ export default function P3Navigation({ activeSection }: { activeSection: string 
             );
           })}
         </nav>
+      </aside>
 
-        {/* Mobile Menu Trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="p3-panel p3-clip-slant-both flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs font-bold tracking-widest text-p3-ink transition hover:border-[var(--p3-accent)] hover:text-p3-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)] lg:hidden"
-        >
-          {mobileOpen ? <FiX size={16} /> : <FiMenu size={16} />}
-          <span>MENU</span>
-        </button>
-      </div>
-
-      {/* Mobile Command Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="p3-panel p3-clip-card mt-2.5 w-64 p-4 lg:hidden"
+      {/* Mobile / Tablet Compact Top-Left Trigger */}
+      <header className="fixed left-3 top-3 z-50 lg:hidden">
+        <div className="flex items-center gap-2">
+          <a
+            href="#home"
+            className="p3-white-box px-3 py-1.5 font-display text-lg font-black italic tracking-wider"
           >
-            <p className="mb-2 border-b border-[var(--p3-border)] pb-2 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-p3-accent">
-              COMMAND // NAVIGATE
-            </p>
-            <nav className="flex flex-col gap-1.5" aria-label="Mobile navigation">
-              {navItems.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`p3-clip-slant px-3 py-2 font-display text-lg font-extrabold italic tracking-wider transition ${
-                      isActive
-                        ? 'bg-[var(--p3-accent)] text-[var(--p3-selection-ink)]'
-                        : 'text-p3-ink hover:bg-[var(--p3-primary)]/40'
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-            </nav>
-            <button
-              type="button"
-              onClick={() => setTheme(isDarkHour ? 'velvet' : 'dark-hour')}
-              className="p3-clip-slant mt-3 w-full border border-[var(--p3-border)] bg-[var(--p3-surface-2)] px-3 py-2 text-left font-mono text-[0.7rem] font-bold uppercase tracking-[0.2em] text-p3-accent"
+            {portfolioIdentity.monogram}
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="p3-panel p3-clip-slant-both flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs font-bold tracking-widest text-p3-ink transition hover:border-[var(--p3-accent)] hover:text-p3-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
+          >
+            {mobileOpen ? <FiX size={16} /> : <FiMenu size={16} />}
+            <span>MENU</span>
+          </button>
+        </div>
+
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="p3-panel p3-clip-card mt-2.5 w-64 p-5"
             >
-              {isDarkHour ? '▸ SWITCH: VELVET BLUE' : '▸ SWITCH: DARK HOUR'}
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+              <p className="mb-3 border-b border-[var(--p3-border)] pb-2 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-p3-accent">
+                COMMAND // NAVIGATE
+              </p>
+              <nav className="flex -rotate-3 flex-col gap-1.5" aria-label="Mobile navigation">
+                {navItems.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`px-3 py-1 font-display text-2xl font-black italic uppercase tracking-tight transition ${
+                        isActive
+                          ? 'p3-wedge p3-slash-text bg-[var(--p3-white)] text-[var(--p3-crimson)]'
+                          : 'text-[var(--p3-accent)] hover:text-white'
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                })}
+              </nav>
+              <button
+                type="button"
+                onClick={() => setTheme(isDarkHour ? 'velvet' : 'dark-hour')}
+                className="p3-clip-slant mt-4 w-full border border-[var(--p3-border)] bg-[var(--p3-surface-2)] px-3 py-2 text-left font-mono text-[0.7rem] font-bold uppercase tracking-[0.2em] text-p3-accent"
+              >
+                {isDarkHour ? '▸ SWITCH: VELVET BLUE' : '▸ SWITCH: DARK HOUR'}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+    </>
   );
 }

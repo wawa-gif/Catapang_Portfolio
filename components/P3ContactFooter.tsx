@@ -32,10 +32,10 @@ export default function P3ContactFooter() {
         >
           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <span className="p3-clip-slant-both inline-block bg-[var(--p3-primary)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white">
+              <span className="p3-clip-slant-both inline-block bg-[var(--p3-crimson)] px-3.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white shadow-[3px_3px_0_var(--p3-black)]">
                 04 // SYSTEM TRANSMISSION
               </span>
-              <h2 className="p3-text-shadow mt-3 font-display text-4xl font-black italic uppercase tracking-tight text-p3-ink sm:text-5xl">
+              <h2 className="p3-outline-title mt-3 font-display text-4xl font-black italic uppercase tracking-tight text-white sm:text-5xl">
                 {portfolioIdentity.contactHeading}
               </h2>
               <p className="mt-2 font-mono text-xs tracking-wider text-p3-muted sm:text-sm">
@@ -46,10 +46,10 @@ export default function P3ContactFooter() {
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${portfolioIdentity.email}`}
-                className="p3-clip-slant-both inline-flex items-center gap-2 bg-[var(--p3-accent)] px-5 py-3 font-display text-lg font-extrabold italic uppercase tracking-wider text-[var(--p3-selection-ink)] shadow-[4px_4px_0px_var(--p3-primary)] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
+                className="p3-wedge inline-flex items-center gap-2 bg-[var(--p3-white)] px-6 py-3 font-display text-lg font-black italic uppercase tracking-wider text-[var(--p3-crimson)] shadow-[4px_4px_0px_var(--p3-black)] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p3-accent)]"
               >
-                <FiMail size={17} />
-                <span>SEND TRANSMISSION</span>
+                <FiMail size={17} className="text-[var(--p3-black)]" />
+                <span className="p3-slash-text">SEND TRANSMISSION</span>
               </a>
 
               <button

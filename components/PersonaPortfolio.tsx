@@ -1,53 +1,48 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useCallback, useEffect, useState } from 'react';
 import { EraId, PERSONA_ERAS } from '@/lib/portfolio-data';
+import { playWalkChime } from '@/lib/ui-sfx';
 import Era1Hero from './Era1Hero';
 import Era2Projects from './Era2Projects';
 import Era3About from './Era3About';
 import Era4Experience from './Era4Experience';
 import Era5Contact from './Era5Contact';
 import PersonaBackdrop from './PersonaBackdrop';
-import PersonaHeader from './PersonaHeader';
-
-function EraTransitionDivider({
-  fromNumeral,
-  toNumeral,
-  toLabel,
-  lightText = true,
-}: {
-  fromNumeral: string;
-  toNumeral: string;
-  toLabel: string;
-  lightText?: boolean;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2 sm:px-6 lg:px-10"
-    >
-      <div
-        className={`h-px flex-1 ${lightText ? 'bg-white/25' : 'bg-[#0a0a0c]/30'}`}
-      />
-      <span
-        className={`font-mono text-[0.68rem] font-bold uppercase tracking-[0.28em] ${
-          lightText ? 'text-white/75' : 'text-[#0a0a0c]/80'
-        }`}
-      >
-        ERA {fromNumeral} → ERA {toNumeral} // {toLabel}
-      </span>
-      <div
-        className={`h-px flex-1 ${lightText ? 'bg-white/25' : 'bg-[#0a0a0c]/30'}`}
-      />
-    </div>
-  );
-}
+import PersonaCommandMenu from './PersonaCommandMenu';
+import PersonaGameGuide from './PersonaGameGuide';
+import { PathProgressSpine, PathWaypointGate } from './PersonaPathRail';
 
 export default function PersonaPortfolio() {
   const [activeEra, setActiveEra] = useState<EraId>('p1');
+  const [hoveredEra, setHoveredEra] = useState<EraId | null>(null);
+  const [scrollPercent, setScrollPercent] = useState(0);
+  const [sfxEnabled, setSfxEnabled] = useState(true);
+  const [walkPulseKey, setWalkPulseKey] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  const walkToEra = useCallback(
+    (eraId: EraId) => {
+      const meta = PERSONA_ERAS.find((e) => e.id === eraId);
+      if (!meta) return;
+      playWalkChime(sfxEnabled);
+      if (!prefersReducedMotion) {
+        setWalkPulseKey((prev) => prev + 1);
+      }
+      const target = document.getElementById(meta.sectionId);
+      if (target) {
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    },
+    [prefersReducedMotion, sfxEnabled]
+  );
 
   useEffect(() => {
-    const updateActiveEra = () => {
+    const updateScrollState = () => {
       const viewportMid = window.innerHeight * 0.45;
       let matched: EraId = 'p1';
 
@@ -59,80 +54,121 @@ export default function PersonaPortfolio() {
           matched = era.id;
         }
       }
-
       setActiveEra(matched);
+
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
+      setScrollPercent(pct);
     };
 
-    updateActiveEra();
-    window.addEventListener('scroll', updateActiveEra, { passive: true });
-    window.addEventListener('resize', updateActiveEra, { passive: true });
+    updateScrollState();
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    window.addEventListener('resize', updateScrollState, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateActiveEra);
-      window.removeEventListener('resize', updateActiveEra);
+      window.removeEventListener('scroll', updateScrollState);
+      window.removeEventListener('resize', updateScrollState);
     };
   }, []);
+
+  // Keyboard shortcuts: 1-5 jump along path, [ and ] step prev/next era
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.querySelector('[role="dialog"]')) return;
+
+      if (e.key >= '1' && e.key <= '5') {
+        const idx = Number(e.key) - 1;
+        const targetEra = PERSONA_ERAS[idx];
+        if (targetEra) walkToEra(targetEra.id);
+      } else if (e.key === ']') {
+        const idx = PERSONA_ERAS.findIndex((item) => item.id === activeEra);
+        const next = PERSONA_ERAS[(idx + 1) % PERSONA_ERAS.length];
+        walkToEra(next.id);
+      } else if (e.key === '[') {
+        const idx = PERSONA_ERAS.findIndex((item) => item.id === activeEra);
+        const prev = PERSONA_ERAS[(idx - 1 + PERSONA_ERAS.length) % PERSONA_ERAS.length];
+        walkToEra(prev.id);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeEra, walkToEra]);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       <PersonaBackdrop activeEra={activeEra} />
-      <PersonaHeader activeEra={activeEra} />
 
-      {/* Right-Edge Vertical Era Progress Rail */}
-      <aside
-        aria-label="Persona Era Progress"
-        className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-2.5 xl:flex"
-      >
-        {PERSONA_ERAS.map((era) => {
-          const isActive = era.id === activeEra;
-          const isYellowBg = activeEra === 'p4';
-          return (
-            <a
-              key={era.id}
-              href={`#${era.sectionId}`}
-              className="group flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              title={`${era.gameLabel} — ${era.navLabel}`}
-            >
-              <span
-                className={`font-mono text-[0.65rem] font-bold uppercase tracking-widest transition-opacity ${
-                  isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-90'
-                } ${isYellowBg ? 'text-[#0a0a0c]' : 'text-white'}`}
-              >
-                {era.numeral}
-              </span>
-              <span
-                className={`h-3 w-3 rotate-45 border-2 transition-all ${
-                  isActive ? 'scale-125' : 'scale-90 opacity-65 group-hover:opacity-100'
-                } ${isYellowBg ? 'border-[#0a0a0c]' : 'border-white'}`}
-                style={{
-                  backgroundColor: isActive ? era.accentHex : 'transparent',
-                }}
-              />
-            </a>
-          );
-        })}
-      </aside>
+      <PersonaCommandMenu
+        activeEra={activeEra}
+        hoveredEra={hoveredEra}
+        onHoverEra={setHoveredEra}
+        onWalkToEra={walkToEra}
+        scrollPercent={scrollPercent}
+        sfxEnabled={sfxEnabled}
+      />
 
-      <main className="relative z-10">
+      <PathProgressSpine activeEra={activeEra} onWalkToEra={walkToEra} />
+
+      {/* Subtle Walking-Path Shimmer Pulse when traversing via menu/waypoints */}
+      <AnimatePresence>
+        {walkPulseKey > 0 && !prefersReducedMotion && (
+          <motion.div
+            key={walkPulseKey}
+            aria-hidden="true"
+            initial={{ y: '-100%', opacity: 0.45 }}
+            animate={{ y: '120%', opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed inset-x-0 top-0 z-30 h-32 bg-gradient-to-b from-transparent via-white/30 to-transparent"
+          />
+        )}
+      </AnimatePresence>
+
+      <main className="relative z-10 pb-28 lg:pl-60 xl:pl-72">
         <Era1Hero />
-        <EraTransitionDivider fromNumeral="I" toNumeral="II" toLabel="PERSONA 2" />
+        <PathWaypointGate
+          fromNumeral="I"
+          targetEraId="p2"
+          activeEra={activeEra}
+          onWalkToEra={walkToEra}
+        />
         <Era2Projects />
-        <EraTransitionDivider fromNumeral="II" toNumeral="III" toLabel="PERSONA 3 RELOAD" />
+        <PathWaypointGate
+          fromNumeral="II"
+          targetEraId="p3"
+          activeEra={activeEra}
+          onWalkToEra={walkToEra}
+        />
         <Era3About />
-        <EraTransitionDivider
+        <PathWaypointGate
           fromNumeral="III"
-          toNumeral="IV"
-          toLabel="PERSONA 4 GOLDEN"
-          lightText={activeEra !== 'p4'}
+          targetEraId="p4"
+          activeEra={activeEra}
+          onWalkToEra={walkToEra}
         />
         <Era4Experience />
-        <EraTransitionDivider
+        <PathWaypointGate
           fromNumeral="IV"
-          toNumeral="V"
-          toLabel="PERSONA 5 ROYAL"
-          lightText={activeEra !== 'p4'}
+          targetEraId="p5"
+          activeEra={activeEra}
+          onWalkToEra={walkToEra}
         />
         <Era5Contact />
       </main>
+
+      <PersonaGameGuide
+        activeEra={activeEra}
+        hoveredEra={hoveredEra}
+        scrollPercent={scrollPercent}
+        sfxEnabled={sfxEnabled}
+        onToggleSfx={() => setSfxEnabled((prev) => !prev)}
+        onWalkToEra={walkToEra}
+      />
     </div>
   );
 }

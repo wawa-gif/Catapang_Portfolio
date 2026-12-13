@@ -9,6 +9,8 @@ export interface PersonaEraMeta {
   navLabel: string;
   year: string;
   accentHex: string;
+  locationName: string;
+  commandCaption: string;
 }
 
 export const PERSONA_ERAS: PersonaEraMeta[] = [
@@ -21,6 +23,8 @@ export const PERSONA_ERAS: PersonaEraMeta[] = [
     navLabel: 'Home',
     year: '1996',
     accentHex: '#38f2c8',
+    locationName: 'ST. HERMELIN',
+    commandCaption: 'Awaken Protagonist',
   },
   {
     id: 'p2',
@@ -31,6 +35,8 @@ export const PERSONA_ERAS: PersonaEraMeta[] = [
     navLabel: 'Projects',
     year: '1999',
     accentHex: '#e6b84c',
+    locationName: 'SUMARU CITY',
+    commandCaption: 'Inspect Rumors & Work',
   },
   {
     id: 'p3',
@@ -41,6 +47,8 @@ export const PERSONA_ERAS: PersonaEraMeta[] = [
     navLabel: 'About',
     year: '2006 / 24',
     accentHex: '#2ceeff',
+    locationName: 'TATSUMI PORT',
+    commandCaption: 'View Status & Craft',
   },
   {
     id: 'p4',
@@ -51,6 +59,8 @@ export const PERSONA_ERAS: PersonaEraMeta[] = [
     navLabel: 'Experience',
     year: '2008',
     accentHex: '#ffe600',
+    locationName: 'INABA TV WORLD',
+    commandCaption: 'Explore Social Links',
   },
   {
     id: 'p5',
@@ -61,6 +71,8 @@ export const PERSONA_ERAS: PersonaEraMeta[] = [
     navLabel: 'Contact',
     year: '2016',
     accentHex: '#e60012',
+    locationName: 'SHIBUYA METAVERSE',
+    commandCaption: 'Send Calling Card',
   },
 ];
 

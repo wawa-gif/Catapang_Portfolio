@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { EraId } from '@/lib/portfolio-data';
 import PersonaSilhouettes from './PersonaSilhouettes';
 
@@ -14,6 +14,9 @@ const P3_BUBBLES = [
 
 export default function PersonaBackdrop({ activeEra }: { activeEra: EraId }) {
   const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const pathY = useTransform(scrollYProgress, [0, 1], ['0%', '-14%']);
+  const pathScale = useTransform(scrollYProgress, [0, 1], [1, 1.14]);
 
   return (
     <div
@@ -144,11 +147,33 @@ export default function PersonaBackdrop({ activeEra }: { activeEra: EraId }) {
           className="absolute inset-0 h-full w-full opacity-90"
         >
           <polygon points="1080,-20 1460,-20 1460,420 960,160" fill="#08080a" />
-          <polygon points="-40,260 560,920 -40,920" fill="#08080a" />
+          <polygon points="-40,560 440,920 -40,920" fill="#08080a" />
           <polygon points="880,920 1460,640 1460,920" fill="#08080a" />
           <polygon points="740,-20 795,-20 620,920 575,920" fill="#08080a" fillOpacity="0.28" />
         </svg>
       </div>
+
+      {/* Subtle Scroll-Driven Perspective Path Depth Layer */}
+      <motion.div
+        style={prefersReducedMotion ? undefined : { y: pathY, scale: pathScale }}
+        className="absolute inset-0 opacity-25 will-change-transform"
+      >
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+          <g
+            fill="none"
+            stroke={activeEra === 'p4' ? 'rgba(10, 10, 12, 0.25)' : 'rgba(255, 255, 255, 0.22)'}
+            strokeWidth="1.5"
+          >
+            <line x1="720" y1="360" x2="80" y2="920" />
+            <line x1="720" y1="360" x2="420" y2="920" />
+            <line x1="720" y1="360" x2="1020" y2="920" />
+            <line x1="720" y1="360" x2="1360" y2="920" />
+            <line x1="260" y1="740" x2="1180" y2="740" strokeOpacity="0.45" />
+            <line x1="120" y1="840" x2="1320" y2="840" strokeOpacity="0.55" />
+            <circle cx="720" cy="360" r="190" strokeDasharray="6 8" strokeOpacity="0.35" />
+          </g>
+        </svg>
+      </motion.div>
 
       {/* 5-Era Main Character Graphic Silhouettes */}
       <PersonaSilhouettes activeEra={activeEra} />

@@ -1,5 +1,5 @@
-import P3PortfolioShell from '@/components/P3PortfolioShell';
+import PortfolioShell from '@/components/PortfolioShell';
 
 export default function HomePage() {
-  return <P3PortfolioShell />;
+  return <PortfolioShell />;
 }

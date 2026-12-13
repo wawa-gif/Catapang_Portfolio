@@ -1,145 +1,156 @@
+export type SectionId = 'home' | 'projects' | 'about' | 'experience' | 'contact';
+
+export interface SectionMeta {
+  id: SectionId;
+  index: string;
+  label: string;
+  caption: string;
+  edgeWord: string;
+}
+
 export interface ProjectItem {
   id: string;
-  arcanaNumber: string;
-  arcanaName: string;
+  number: string;
   title: string;
   category: string;
   year: string;
   summary: string;
-  focusNotes: string[];
-  tags: string[];
+  technologies: string[];
+  motif: 'atlas' | 'notes' | 'northline';
+  repoUrl?: string;
+  demoUrl?: string;
 }
 
-export interface SocialStat {
-  label: string;
-  value: number;
-  detail: string;
+export interface SkillCategory {
+  category: string;
+  items: string[];
 }
 
 export interface ExperienceItem {
-  linkCode: string;
-  rankLabel: string;
-  rankSegments: number;
+  id: string;
+  index: string;
   organization: string;
   role: string;
   bullets: string[];
+  technologies: string[];
 }
 
-export interface NavItem {
-  label: string;
-  href: string;
-  id: string;
-}
+export const SECTIONS: SectionMeta[] = [
+  {
+    id: 'home',
+    index: '01',
+    label: 'HOME',
+    caption: 'Character Introduction & Overview',
+    edgeWord: 'MAIN',
+  },
+  {
+    id: 'projects',
+    index: '02',
+    label: 'PROJECTS',
+    caption: 'Mission & Equipment Selection',
+    edgeWord: 'WORKS',
+  },
+  {
+    id: 'about',
+    index: '03',
+    label: 'ABOUT',
+    caption: 'Profile Status & Capabilities',
+    edgeWord: 'STATUS',
+  },
+  {
+    id: 'experience',
+    index: '04',
+    label: 'EXPERIENCE',
+    caption: 'Progression Log & Internships',
+    edgeWord: 'HISTORY',
+  },
+  {
+    id: 'contact',
+    index: '05',
+    label: 'CONTACT',
+    caption: 'Communication & Network Link',
+    edgeWord: 'SYSTEM',
+  },
+];
 
-export const portfolioIdentity = {
+export const PORTFOLIO_IDENTITY = {
   monogram: 'N.C.',
   firstName: 'NATHAN',
   lastName: 'CATAPANG',
   fullName: 'Nathan Catapang',
-  roleBadge: 'CREATIVE DEVELOPER // PHILIPPINES',
+  title: 'Creative Developer / Philippines',
   headline: 'Designing calm, editorial digital experiences with precise engineering.',
   intro:
     'I build immersive websites that feel like curated archives—layered, thoughtful, and quietly bold.',
-  availabilityPills: [
-    'Available for select projects',
-    'Current focus: Developing Myself',
-  ],
-  dossierFocus: 'Thoughtful systems, editorial rhythm, and lasting visual clarity.',
+  availability: 'Available for select projects',
+  currentFocusBadge: 'Current focus: Developing Myself',
+  focusStatement: 'Thoughtful systems, editorial rhythm, and lasting visual clarity.',
   location: 'Remote / Philippines',
   experienceSummary: 'C, JavaScript, HTML, SQL, and more',
-  coreArsenal: ['C', 'JavaScript', 'HTML', 'SQL'],
   aboutHeading: 'An archive of crafted digital sensations.',
   aboutParagraphs: [
     'I approach each site as an editorial system with rhythm, pacing, and deliberate motion. The goal is to make interactions feel calm, memorable, and deeply intentional.',
     'From the architecture to the details, I design with a strong sense of hierarchy and a premium visual language that feels timeless rather than trendy.',
   ],
+  skillCategories: [
+    {
+      category: 'Languages',
+      items: ['C', 'JavaScript'],
+    },
+    {
+      category: 'Web & Data',
+      items: ['HTML', 'SQL'],
+    },
+    {
+      category: 'Design & Craft',
+      items: ['Digital Systems', 'Editorial Rhythm', 'Deliberate Motion', 'Visual Hierarchy'],
+    },
+  ] as SkillCategory[],
   contactHeading: "Let's build something lasting.",
   email: 'nathanjamescatapang022@gmail.com',
   linkedinUrl: 'https://www.linkedin.com/in/nathan-james-catapang-b9027b306/',
 };
 
-export const navItems: NavItem[] = [
-  { label: 'HOME', href: '#home', id: 'home' },
-  { label: 'PROJECTS', href: '#projects', id: 'projects' },
-  { label: 'STATUS', href: '#about', id: 'about' },
-  { label: 'LINKS', href: '#experience', id: 'experience' },
-  { label: 'CONTACT', href: '#contact', id: 'contact' },
-];
-
-export const projects: ProjectItem[] = [
+export const PROJECTS: ProjectItem[] = [
   {
     id: 'archive-atlas',
-    arcanaNumber: 'I',
-    arcanaName: 'THE MAGICIAN',
+    number: '01',
     title: 'Archive Atlas',
     category: 'Digital Systems',
     year: '2025',
     summary:
       'A tactile interface for preserving and exploring cultural archives through layered storytelling.',
-    focusNotes: [
-      'Tactile archival interface built around structured cultural discovery.',
-      'Layered storytelling pacing with deliberate visual hierarchy.',
-      'Structured data & front-end architecture across C, JavaScript, HTML, and SQL.',
-    ],
-    tags: ['C', 'JavaScript', 'HTML', 'SQL'],
+    technologies: ['C', 'JavaScript', 'HTML', 'SQL'],
+    motif: 'atlas',
   },
   {
     id: 'studio-notes',
-    arcanaNumber: 'II',
-    arcanaName: 'THE PRIESTESS',
+    number: '02',
     title: 'Studio Notes',
     category: 'Editorial Platform',
     year: '2024',
     summary:
       'A reading experience that turns long-form content into immersive, magazine-like journeys.',
-    focusNotes: [
-      'Editorial reading cadence crafted for long-form digital narratives.',
-      'Magazine-inspired composition balancing typography and negative space.',
-      'Responsive web foundation combining HTML, JavaScript, SQL, and C.',
-    ],
-    tags: ['C', 'JavaScript', 'HTML', 'SQL'],
+    technologies: ['C', 'JavaScript', 'HTML', 'SQL'],
+    motif: 'notes',
   },
   {
     id: 'northline',
-    arcanaNumber: 'XVII',
-    arcanaName: 'THE STAR',
+    number: '03',
     title: 'Northline',
     category: 'Brand Experience',
     year: '2023',
     summary:
       'A minimal yet expressive product launch site with calm motion and strong editorial rhythm.',
-    focusNotes: [
-      'Minimal product launch architecture with restrained, expressive motion.',
-      'Strong editorial rhythm guiding visitor focus from headline to action.',
-      'Built on core engineering fundamentals in C, JavaScript, HTML, and SQL.',
-    ],
-    tags: ['C', 'JavaScript', 'HTML', 'SQL'],
+    technologies: ['C', 'JavaScript', 'HTML', 'SQL'],
+    motif: 'northline',
   },
 ];
 
-export const socialStats: SocialStat[] = [
+export const EXPERIENCES: ExperienceItem[] = [
   {
-    label: 'SYSTEMS',
-    value: 88,
-    detail: 'Structured engineering, database foundations, and clean architecture.',
-  },
-  {
-    label: 'AESTHETICS',
-    value: 92,
-    detail: 'Editorial hierarchy, typographic clarity, and timeless composition.',
-  },
-  {
-    label: 'MOTION',
-    value: 85,
-    detail: 'Calm, deliberate pacing and tactile interactive transitions.',
-  },
-];
-
-export const experiences: ExperienceItem[] = [
-  {
-    linkCode: 'LINK 01',
-    rankLabel: 'RANK MAX',
-    rankSegments: 10,
+    id: 'diliman-preparatory-school',
+    index: '01',
     organization: 'Diliman Preparatory School',
     role: 'Student Intern',
     bullets: [
@@ -148,11 +159,11 @@ export const experiences: ExperienceItem[] = [
       'Developed a basic application.',
       'Assisted in managing the institution’s network.',
     ],
+    technologies: ['Lab Inventory', 'Windows & Wi-Fi', 'Application Dev', 'Networking'],
   },
   {
-    linkCode: 'LINK 02',
-    rankLabel: 'RANK MAX',
-    rankSegments: 10,
+    id: 'philhealth-iii-a',
+    index: '02',
     organization: 'PhilHealth Provincial Office III-A',
     role: 'Student Intern',
     bullets: [
@@ -162,64 +173,6 @@ export const experiences: ExperienceItem[] = [
       'Supported various office operations.',
       'Gained experience with SQL.',
     ],
+    technologies: ['System Encoding', 'Hardware Specs', 'Office Operations', 'SQL'],
   },
 ];
-
-export interface MoonPhaseInfo {
-  phaseName: string;
-  illumination: number;
-  cycleProgress: number; // 0 to 1
-  daysToFullMoon: number;
-}
-
-const SYNODIC_MONTH = 29.53058867;
-// Known New Moon reference: 2000-01-06 18:14 UTC
-const NEW_MOON_EPOCH_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
-
-export function getMoonPhaseInfo(date: Date): MoonPhaseInfo {
-  const daysSinceEpoch = (date.getTime() - NEW_MOON_EPOCH_MS) / 86_400_000;
-  const lunarAge = ((daysSinceEpoch % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
-  const cycleProgress = lunarAge / SYNODIC_MONTH;
-  const illumination = 0.5 * (1 - Math.cos(2 * Math.PI * cycleProgress));
-
-  const fullMoonAge = SYNODIC_MONTH / 2;
-  let daysToFull = fullMoonAge - lunarAge;
-  if (daysToFull < -0.5) {
-    daysToFull += SYNODIC_MONTH;
-  }
-  const daysToFullMoon = Math.max(0, Math.round(daysToFull));
-
-  let phaseName = 'NEW MOON';
-  if (cycleProgress < 0.03 || cycleProgress >= 0.97) {
-    phaseName = 'NEW MOON';
-  } else if (cycleProgress < 0.22) {
-    phaseName = 'WAXING CRESCENT';
-  } else if (cycleProgress < 0.28) {
-    phaseName = 'FIRST QUARTER';
-  } else if (cycleProgress < 0.47) {
-    phaseName = 'WAXING GIBBOUS';
-  } else if (cycleProgress < 0.53) {
-    phaseName = 'FULL MOON';
-  } else if (cycleProgress < 0.72) {
-    phaseName = 'WANING GIBBOUS';
-  } else if (cycleProgress < 0.78) {
-    phaseName = 'LAST QUARTER';
-  } else {
-    phaseName = 'WANING CRESCENT';
-  }
-
-  return {
-    phaseName,
-    illumination,
-    cycleProgress,
-    daysToFullMoon,
-  };
-}
-
-export function getTimeOfDayLabel(date: Date): string {
-  const hour = date.getHours();
-  if (hour >= 5 && hour < 12) return 'MORNING';
-  if (hour >= 12 && hour < 17) return 'AFTERNOON';
-  if (hour >= 17 && hour < 22) return 'EVENING';
-  return 'LATE NIGHT';
-}

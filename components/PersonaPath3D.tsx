@@ -320,32 +320,31 @@ export default function PersonaPath3D({
         const wRand = ((seed * 53 + 29) % 100) / 100;
         const sRand = ((seed * 71 + 11) % 100) / 100;
 
-        // Zone height profiles:
-        // Inaba (cityFloat ~ 3) has shorter 2-3 story townhouses; Shibuya (~4) & Tatsumi (~2) tower high
-        let baseMin = 125;
-        let baseMax = 215;
+        // Zone height profiles boosted for dramatic low-angle looking-up perspective:
+        let baseMin = 145;
+        let baseMax = 240;
         if (cityFloat < 0.7) {
-          baseMin = 115;
-          baseMax = 195;
+          baseMin = 145;
+          baseMax = 240;
         } else if (cityFloat < 1.6) {
-          baseMin = 150;
-          baseMax = 250;
+          baseMin = 185;
+          baseMax = 305;
         } else if (cityFloat < 2.55) {
-          baseMin = 175;
-          baseMax = 285;
+          baseMin = 220;
+          baseMax = 355;
         } else if (cityFloat < 3.45) {
-          baseMin = 88;
-          baseMax = 148;
+          baseMin = 105;
+          baseMax = 175;
         } else {
-          baseMin = 195;
-          baseMax = 320;
+          baseMin = 245;
+          baseMax = 395;
         }
 
         const height = baseMin + hRand * (baseMax - baseMin);
         const width = 62 + wRand * 34;
         const setback = 132 + sRand * 28;
         const winCols = cityFloat >= 2.55 && cityFloat < 3.45 ? 3 : 4;
-        const winRows = Math.max(3, Math.min(8, Math.round(height / 36)));
+        const winRows = Math.max(4, Math.min(10, Math.round(height / 36)));
 
         cityBlocks.push({
           z,
@@ -380,7 +379,7 @@ export default function PersonaPath3D({
 
     const sparks = Array.from({ length: 44 }, (_, i) => ({
       x: (((i * 67 + 19) % 200) - 100) * 1.15,
-      y: (((i * 43 + 11) % 160) - 90) * 0.9,
+      y: ((i * 43 + 11) % 248) - 230,
       zOffset: (i / 44) * DRAW_DIST,
       size: 1.3 + (i % 4) * 0.85,
       phase: i * 0.7,
@@ -490,12 +489,13 @@ export default function PersonaPath3D({
           ctx.stroke();
         }
 
-        // Luminous 00:00 Dark Hour 12-tick clock halo when Dark Mode is active
+        // Luminous 00:00 Dark Hour 12-tick clock halo high in the night sky when Dark Mode is active
         if (dark > 0.08) {
           const clockAlpha = dark * weight * 0.36;
-          const ringR = Math.min(width, height) * 0.21;
+          const ringR = Math.min(width, height) * 0.24;
+          const clockCenterY = horizonY - 68;
           ctx.beginPath();
-          ctx.arc(horizonX, horizonY - 10, ringR, 0, Math.PI * 2);
+          ctx.arc(horizonX, clockCenterY, ringR, 0, Math.PI * 2);
           ctx.strokeStyle = rgba(hexToRgb('#18f2a2'), clockAlpha);
           ctx.lineWidth = 2;
           ctx.stroke();
@@ -504,8 +504,14 @@ export default function PersonaPath3D({
             const ang = (h / 12) * Math.PI * 2 - Math.PI / 2;
             const rIn = h === 0 ? ringR * 0.82 : ringR * 0.88;
             ctx.beginPath();
-            ctx.moveTo(horizonX + Math.cos(ang) * rIn, horizonY - 10 + Math.sin(ang) * rIn);
-            ctx.lineTo(horizonX + Math.cos(ang) * ringR, horizonY - 10 + Math.sin(ang) * ringR);
+            ctx.moveTo(
+              horizonX + Math.cos(ang) * rIn,
+              clockCenterY + Math.sin(ang) * rIn
+            );
+            ctx.lineTo(
+              horizonX + Math.cos(ang) * ringR,
+              clockCenterY + Math.sin(ang) * ringR
+            );
             ctx.strokeStyle = rgba(hexToRgb(h === 0 ? '#2ceeff' : '#18f2a2'), clockAlpha * 1.4);
             ctx.lineWidth = h === 0 ? 3 : 1.5;
             ctx.stroke();
@@ -560,15 +566,22 @@ export default function PersonaPath3D({
       const pal = samplePalette(eraFloat, darkBlend);
 
       const vpX = width * 0.5 - yaw - bobX;
-      const vpY = height * 0.46 - pitch + bobY;
+      const vpY = height * 0.44 + bobY;
       const focalBoost = prefersReducedMotion ? 0 : Math.min(vel * 6.5, 48);
-      const focal = Math.min(width, height) * 0.72 + focalBoost;
+      const focal = Math.min(width, height) * 0.64 + focalBoost;
 
       const camX = pathX(camZ);
       const camY = pathY(camZ);
       const camDX = pathDX(camZ);
       const camDY = pathDY(camZ);
       const curvature = pathDDX(camZ);
+
+      const pitchAngle = Math.max(
+        0.16,
+        Math.min(0.34, 0.24 + (prefersReducedMotion ? 0 : -pitch * 0.0022))
+      );
+      const cosP = Math.cos(pitchAngle);
+      const sinP = Math.sin(pitchAngle);
 
       const targetRoll = prefersReducedMotion
         ? 0
@@ -577,18 +590,21 @@ export default function PersonaPath3D({
       const cosRoll = Math.cos(roll);
       const sinRoll = Math.sin(roll);
 
+      // True 3-point low-angle projection: upward camera pitch rotation before division by rotZ
       const project = (wx: number, wy: number, wz: number): ProjectedPt => {
         const dz = Math.max(0.5, wz - camZ);
-        const scale = focal / dz;
         const relX = wx + (pathX(wz) - camX - camDX * dz);
         const relY = wy + (pathY(wz) - camY - camDY * dz);
+        const rotY = relY * cosP + dz * sinP;
+        const rotZ = Math.max(1.5, -relY * sinP + dz * cosP);
+        const scale = focal / rotZ;
         const sx = relX * scale;
-        const sy = relY * scale;
+        const sy = rotY * scale;
         return {
           x: vpX + sx * cosRoll - sy * sinRoll,
           y: vpY + sx * sinRoll + sy * cosRoll,
           scale,
-          dz,
+          dz: rotZ,
         };
       };
 
@@ -597,10 +613,10 @@ export default function PersonaPath3D({
       const portalX = farCenter.x;
       const portalY = farCenter.y;
 
-      // 1. Sky Gradient Backdrop
+      // 1. Sky Gradient Backdrop (horizon sits lower to showcase towering architecture)
       const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
       skyGrad.addColorStop(0, rgba(pal.skyTop, 1));
-      skyGrad.addColorStop(0.56, rgba(pal.skyBottom, 1));
+      skyGrad.addColorStop(0.68, rgba(pal.skyBottom, 1));
       skyGrad.addColorStop(1, rgba(pal.road, 1));
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height);
@@ -623,9 +639,9 @@ export default function PersonaPath3D({
 
       drawHorizonSkyline(portalX, portalY, pal, eraFloat, darkBlend);
 
-      // 3. Curved 3D City Street, Sidewalks & Center Road Markings (wy = +92)
-      const floorY = 92;
-      const nearZ = camZ + 2.5;
+      // 3. Curved Low-Angle 3D City Street, Sidewalks & Center Road Markings (wy = +38)
+      const floorY = 38;
+      const nearZ = camZ + 14;
       const FLOOR_SEGMENTS = 28;
       const floorZs: number[] = [];
       for (let i = 0; i <= FLOOR_SEGMENTS; i++) {
@@ -678,7 +694,7 @@ export default function PersonaPath3D({
       }
 
       // Dashed Road Centerline & Sidewalk Slab Dividers
-      const firstTile = Math.ceil((camZ + 4) / TILE_STEP) * TILE_STEP;
+      const firstTile = Math.ceil((camZ + 14) / TILE_STEP) * TILE_STEP;
       for (let tz = firstTile; tz < farZ; tz += TILE_STEP) {
         const fog = 1 - (tz - camZ) / DRAW_DIST;
         if (fog <= 0.02) continue;
@@ -712,7 +728,7 @@ export default function PersonaPath3D({
       // Destination Crosswalks (with extra wide Shibuya Scramble at P5)
       for (const cw of MILESTONE_CROSSWALKS) {
         const dz = cw.z - camZ;
-        if (dz <= 5 || dz >= DRAW_DIST) continue;
+        if (dz <= 14 || dz >= DRAW_DIST) continue;
         const fog = Math.max(0, Math.min(1, 1 - dz / DRAW_DIST));
         const stripeRgb = lerpRgb(hexToRgb(cw.dayHex), hexToRgb(cw.darkHex), darkBlend);
         const depthSpan = cw.isScramble ? 13 : 8;
@@ -730,7 +746,7 @@ export default function PersonaPath3D({
       for (let i = cityBlocks.length - 1; i >= 0; i--) {
         const blk = cityBlocks[i];
         const dz = blk.z - camZ;
-        if (dz <= 5 || dz > DRAW_DIST) continue;
+        if (dz <= 14 || dz > DRAW_DIST) continue;
 
         const fog = Math.max(0, Math.min(1, 1 - dz / DRAW_DIST));
         if (fog <= 0.02) continue;
@@ -742,14 +758,14 @@ export default function PersonaPath3D({
         const outerX = blk.side * (blk.setback + blk.width);
         const topY = floorY - blk.height;
 
-        // Overhead city transit / power lines spanning across avenue (drawn from left-side block)
+        // Overhead city transit / power lines soaring overhead across avenue
         if (blk.hasOverheadSpan) {
           if (blk.cityFloat >= 1.55 && blk.cityFloat < 2.55) {
-            // Tatsumi Port Island overhead monorail beam
-            const mlBot = project(-132, -62, zFront);
-            const mlTop = project(-132, -74, zFront);
-            const mrTop = project(132, -74, zFront);
-            const mrBot = project(132, -62, zFront);
+            // Tatsumi Port Island overhead monorail beam high above street
+            const mlBot = project(-132, -112, zFront);
+            const mlTop = project(-132, -128, zFront);
+            const mrTop = project(132, -128, zFront);
+            const mrBot = project(132, -112, zFront);
             fillQuad(
               ctx,
               mlBot,
@@ -762,10 +778,10 @@ export default function PersonaPath3D({
             );
           } else if (blk.cityFloat >= 2.55 && blk.cityFloat < 3.45) {
             // Inaba sagging overhead power lines
-            const wireMidY = -58;
-            const wl = project(-124, -68, zFront);
+            const wireMidY = -94;
+            const wl = project(-124, -108, zFront);
             const wm = project(0, wireMidY, zFront);
-            const wr = project(124, -68, zFront);
+            const wr = project(124, -108, zFront);
             ctx.beginPath();
             ctx.moveTo(wl.x, wl.y);
             ctx.quadraticCurveTo(wm.x, wm.y, wr.x, wr.y);
@@ -773,11 +789,11 @@ export default function PersonaPath3D({
             ctx.lineWidth = Math.max(0.8, fog * 1.6);
             ctx.stroke();
           } else if (blk.cityFloat >= 3.45) {
-            // Shibuya elevated rail viaduct girder
-            const glBot = project(-140, -86, zFront);
-            const glTop = project(-140, -104, zFront);
-            const grTop = project(140, -104, zFront);
-            const grBot = project(140, -86, zFront);
+            // Shibuya elevated rail viaduct girder high overhead
+            const glBot = project(-140, -142, zFront);
+            const glTop = project(-140, -164, zFront);
+            const grTop = project(140, -164, zFront);
+            const grBot = project(140, -142, zFront);
             fillQuad(
               ctx,
               glBot,
@@ -911,7 +927,7 @@ export default function PersonaPath3D({
           if (blk.hasLandmarkProp) {
             const poleX = blk.side * 124;
             const pBot = project(poleX, floorY, zFront);
-            const pTop = project(poleX, -76, zFront);
+            const pTop = project(poleX, -118, zFront);
             ctx.beginPath();
             ctx.moveTo(pBot.x, pBot.y);
             ctx.lineTo(pTop.x, pTop.y);
@@ -943,7 +959,7 @@ export default function PersonaPath3D({
         if (blk.hasLandmarkProp && !(blk.cityFloat >= 2.55 && blk.cityFloat < 3.45)) {
           const lampX = blk.side * 114;
           const lBot = project(lampX, floorY, zFront);
-          const lTop = project(lampX, floorY - 58, zFront);
+          const lTop = project(lampX, floorY - 64, zFront);
           ctx.beginPath();
           ctx.moveTo(lBot.x, lBot.y);
           ctx.lineTo(lTop.x, lTop.y);
@@ -958,12 +974,12 @@ export default function PersonaPath3D({
         }
       }
 
-      // 5. 3D Atmospheric City Sparks / Lights Drifting Along the Avenue
+      // 5. 3D Atmospheric City Sparks / Lights Drifting Overhead
       for (const s of sparks) {
         const relZ =
           (((s.zOffset - (camZ % DRAW_DIST) - timeSec * 14) % DRAW_DIST) + DRAW_DIST) %
           DRAW_DIST;
-        if (relZ < 5) continue;
+        if (relZ < 15) continue;
         const wz = camZ + relZ;
         const p = project(
           s.x + Math.sin(timeSec + s.phase) * 5,

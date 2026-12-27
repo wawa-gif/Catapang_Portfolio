@@ -119,6 +119,9 @@ export interface ProjectItem {
   title: string;
   category: string;
   year: string;
+  status?: 'live' | 'repo' | 'upcoming';
+  liveUrl?: string;
+  repoUrl?: string;
   summary: string;
   focusNotes: string[];
   tags: string[];
@@ -168,100 +171,116 @@ export const portfolioIdentity = {
 
 export const projects: ProjectItem[] = [
   {
-    id: 'tempo',
+    id: 'someday',
     arcanaNumber: 'I',
     arcanaName: 'THE MAGICIAN',
-    title: 'Tempo',
-    category: 'Productivity & Time Engine',
-    year: '2026',
-    summary:
-      'A high-performance time management and rhythm tracking application designed for optimal workflow synchronization.',
-    focusNotes: [
-      'Precision time-tracking algorithms and interactive scheduling interfaces.',
-      'Optimized state management for real-time cadence and task analytics.',
-      'Sleek, responsive dashboard built with modern TypeScript, React, and Tailwind CSS.',
-    ],
-    tags: ['TypeScript', 'React', 'Next.js', 'Tailwind CSS'],
-  },
-  {
-    id: 'someday',
-    arcanaNumber: 'II',
-    arcanaName: 'THE PRIESTESS',
     title: 'SomeDay',
-    category: 'Future Planning & Ambition System',
+    category: 'Savings & Purchase Planner',
     year: '2026',
+    status: 'live',
+    liveUrl: 'https://wawa-gif.github.io/SomeDay/',
+    repoUrl: 'https://github.com/wawa-gif/SomeDay',
     summary:
-      'A visionary goal-tracking and milestone planner that turns long-term ambitions into actionable daily progress.',
+      'A personal savings, allowance tracking, and predictive purchase-planning web app that turns financial goals into clear, attainable milestones.',
     focusNotes: [
-      'Structured goal decomposition engine with dynamic progress visualization.',
-      'Immersive timeline architecture ensuring seamless long-term planning.',
-      'Robust state persistence and clean component design.',
+      'Tracks personal savings targets, allowances, and planned purchases over time.',
+      'Predictive timelines showing how current saving habits map to future goals.',
+      'Built with Next.js, React, TypeScript, and Tailwind CSS.',
     ],
-    tags: ['TypeScript', 'React', 'Next.js', 'Tailwind CSS'],
+    tags: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
   },
   {
     id: 'showoff',
-    arcanaNumber: 'III',
-    arcanaName: 'THE EMPRESS',
+    arcanaNumber: 'II',
+    arcanaName: 'THE PRIESTESS',
     title: 'ShowOff',
-    category: 'Creative Portfolio & Showcase Hub',
+    category: 'Trivia Roguelike Deckbuilder',
     year: '2026',
+    status: 'live',
+    liveUrl: 'https://wawa-gif.github.io/ShowOff/',
+    repoUrl: 'https://github.com/wawa-gif/ShowOff',
     summary:
-      'An editorial-grade showcase platform designed for creators to exhibit high-impact digital work with stunning visual rhythm.',
+      'A trivia roguelike deckbuilder game blending quiz knowledge, strategic card synergies, and run-based progression.',
     focusNotes: [
-      'Dynamic gallery layouts with fluid micro-interactions and smooth transitions.',
-      'Optimized media delivery and responsive design typography.',
-      'Modular architecture for rapid project curation and branding.',
+      'Combines fast-paced trivia rounds with roguelike deckbuilding choices.',
+      'Run-based progression with animated UI transitions and state management.',
+      'Built with React, TypeScript, Vite, Tailwind CSS, Zustand, and Motion.',
     ],
-    tags: ['TypeScript', 'React', 'Next.js', 'Framer Motion'],
-  },
-  {
-    id: 'microbots',
-    arcanaNumber: 'IV',
-    arcanaName: 'THE EMPEROR',
-    title: 'Microbots',
-    category: 'Automation & Agentic Utility',
-    year: '2026',
-    summary:
-      'A lightweight automation toolkit and agent orchestration framework for executing specialized task pipelines.',
-    focusNotes: [
-      'Modular micro-service architecture for rapid background task dispatch.',
-      'Robust error handling and telemetry logging across automated workflows.',
-      'Clean developer ergonomics and extensible command registry.',
-    ],
-    tags: ['TypeScript', 'Node.js', 'Python', 'SQL'],
+    tags: ['React', 'TypeScript', 'Vite', 'Zustand'],
   },
   {
     id: 'wrapup',
+    arcanaNumber: 'III',
+    arcanaName: 'THE EMPRESS',
+    title: 'WrapUp',
+    category: 'Social Gifting Experience',
+    year: '2026',
+    status: 'live',
+    liveUrl: 'https://wrapup-eight.vercel.app',
+    repoUrl: 'https://github.com/wawa-gif/Wrapup',
+    summary:
+      'A pixel-art Christmas narrative and social gifting web application for creating and sharing personalized digital gifts.',
+    focusNotes: [
+      'Interactive pixel-art narrative flow designed around thoughtful digital gifting.',
+      'Social sharing experience deployed live on Vercel.',
+      'Built with React, TypeScript, and Vite.',
+    ],
+    tags: ['React', 'TypeScript', 'Vite', 'Vercel'],
+  },
+  {
+    id: 'tempo',
+    arcanaNumber: 'IV',
+    arcanaName: 'THE EMPEROR',
+    title: 'Tempo',
+    category: 'Personal Calendar & Life Manager',
+    year: '2026',
+    status: 'live',
+    liveUrl: 'https://wawa-gif.github.io/Tempo/',
+    repoUrl: 'https://github.com/wawa-gif/Tempo',
+    summary:
+      'A local-first personal calendar and life management web application designed for planning schedules at your own pace.',
+    focusNotes: [
+      'Local-first calendar architecture keeping personal scheduling fast and private.',
+      'Calm, structured interface built around managing daily events and routines.',
+      'Built with TypeScript and React, deployed on GitHub Pages.',
+    ],
+    tags: ['TypeScript', 'React', 'Calendar', 'Local-First'],
+  },
+  {
+    id: 'microbots',
     arcanaNumber: 'V',
     arcanaName: 'THE HIEROPHANT',
-    title: 'Wrapup',
-    category: 'Digest & Summary Engine',
+    title: 'SWARM / Microbots',
+    category: '3D Gesture Simulation',
     year: '2026',
+    status: 'repo',
+    repoUrl: 'https://github.com/wawa-gif/Microbots',
     summary:
-      'An intelligent distillation platform that compiles activity logs, project updates, and key insights into polished summaries.',
+      'Gesture-controlled programmable matter simulation — an experimental 3D human-computer interaction system responding to live hand gestures.',
     focusNotes: [
-      'Automated data ingestion and summarization pipelines.',
-      'Clean editorial export formats for stakeholder updates and team syncs.',
-      'High-performance backend processing with low latency.',
+      'Real-time hand tracking powered by MediaPipe Tasks Vision driving 3D swarm behavior.',
+      'Custom WebGL/GLSL rendering built with Three.js, React, TypeScript, and Vite.',
+      'Client-side state and persistence managed with Zustand and IndexedDB.',
     ],
-    tags: ['TypeScript', 'Node.js', 'React', 'Tailwind CSS'],
+    tags: ['Three.js', 'WebGL / GLSL', 'MediaPipe', 'TypeScript'],
   },
   {
     id: 'clocking',
     arcanaNumber: 'VI',
     arcanaName: 'THE LOVERS',
     title: 'Clocking',
-    category: 'Attendance & Workforce Analytics',
-    year: '2026',
+    category: 'Study Application',
+    year: 'Upcoming',
+    status: 'upcoming',
+    repoUrl: 'https://github.com/wawa-gif/Clocking',
     summary:
-      'A streamlined time-clock and attendance tracking system providing real-time analytics and workforce oversight.',
+      'An upcoming study application focused on structured study sessions, focus tracking, and consistent academic routines (currently in early planning).',
     focusNotes: [
-      'Real-time shift logging and secure credential verification.',
-      'Comprehensive reporting dashboard with SQL-backed data persistence.',
-      'Intuitive interface designed for effortless daily operational use.',
+      'Planned study session workflows designed to support daily academic consistency.',
+      'Repository initialized for upcoming development.',
+      'Status: Early concept / to be built.',
     ],
-    tags: ['TypeScript', 'React', 'Node.js', 'SQL'],
+    tags: ['In Progress', 'Study App', 'TypeScript'],
   },
 ];
 

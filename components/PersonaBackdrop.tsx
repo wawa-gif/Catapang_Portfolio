@@ -14,45 +14,45 @@ export default function PersonaBackdrop({
     <div
       aria-hidden="true"
       className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-500 ${
-        isDark ? 'bg-[#080612]' : 'bg-[#e8eef9]'
+        isDark ? 'bg-[#080c14]' : 'bg-[#dbe6f4]'
       }`}
     >
-      {/* Real-Time Interactive 3D Walkable Corridor Across All 5 Worlds */}
+      {/* Realistic Low-Angle Atmospheric 3D Cityscapes Across All 5 Worlds */}
       <PersonaPath3D activeEra={activeEra} isDark={isDark} />
 
-      {/* Profile Subtle CRT Scanlines (stronger in Alternate Realm Dark Mode) */}
+      {/* Subtle atmospheric texture hints (kept restrained so realistic cities stay crisp) */}
       <div
         className={`p1-crt absolute inset-0 transition-opacity duration-500 ${
-          activeEra === 'p1' ? (isDark ? 'opacity-100' : 'opacity-20') : 'opacity-0'
+          activeEra === 'p1' && isDark ? 'opacity-25' : 'opacity-0'
         }`}
       />
 
-      {/* About Dark Hour Emerald Atmosphere Vignette */}
+      {/* About Dark Hour subtle emerald atmospheric vignette */}
       <div
         className={`absolute inset-0 transition-opacity duration-500 ${
           activeEra === 'p3' && isDark ? 'opacity-100' : 'opacity-0'
         }`}
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, rgba(24, 242, 162, 0.08) 0%, rgba(2, 12, 9, 0.55) 78%)',
+            'radial-gradient(circle at 50% 35%, rgba(24, 242, 162, 0.06) 0%, rgba(2, 12, 9, 0.42) 82%)',
         }}
       />
 
-      {/* Experience Subtle TV Static Scanlines (intensified in Midnight TV Dark Mode) */}
+      {/* Experience subtle nocturnal scanline hint */}
       <div
         className={`absolute inset-0 transition-opacity duration-500 ${
-          activeEra === 'p4' ? (isDark ? 'opacity-45' : 'opacity-15') : 'opacity-0'
+          activeEra === 'p4' ? (isDark ? 'opacity-20' : 'opacity-0') : 'opacity-0'
         }`}
         style={{
           backgroundImage:
-            'repeating-linear-gradient(to bottom, rgba(10, 10, 12, 0.3) 0px, rgba(10, 10, 12, 0.3) 1px, transparent 1px, transparent 5px)',
+            'repeating-linear-gradient(to bottom, rgba(10, 12, 18, 0.25) 0px, rgba(10, 12, 18, 0.25) 1px, transparent 1px, transparent 5px)',
         }}
       />
 
-      {/* Contact Subtle Comic Halftone Edge Vignette */}
+      {/* Contact subtle cinematic edge vignette */}
       <div
         className={`p5-halftone absolute inset-0 transition-opacity duration-500 ${
-          activeEra === 'p5' ? (isDark ? 'opacity-45' : 'opacity-20') : 'opacity-0'
+          activeEra === 'p5' ? (isDark ? 'opacity-15' : 'opacity-5') : 'opacity-0'
         }`}
       />
     </div>

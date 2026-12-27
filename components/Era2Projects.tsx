@@ -2,7 +2,14 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { FiArrowUpRight, FiChevronLeft, FiChevronRight, FiX } from 'react-icons/fi';
+import {
+  FiArrowUpRight,
+  FiChevronLeft,
+  FiChevronRight,
+  FiExternalLink,
+  FiGithub,
+  FiX,
+} from 'react-icons/fi';
 import { EraId, projects } from '@/lib/portfolio-data';
 
 export default function Era2Projects({
@@ -47,7 +54,7 @@ export default function Era2Projects({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className={`mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-4 sm:mb-8 ${
+          className={`mb-5 flex flex-wrap items-end justify-between gap-4 border-b pb-4 sm:mb-6 ${
             isDark ? 'border-[#e6b84c]/40' : 'border-[#9f1239]/30'
           }`}
         >
@@ -62,7 +69,7 @@ export default function Era2Projects({
               02 // FEATURED WORK · {isDark ? 'VELVET ABYSS' : 'SUMARU DAY'}
             </span>
             <h2
-              className={`mt-3 font-display text-4xl font-black uppercase tracking-wide sm:text-5xl ${
+              className={`mt-2.5 font-display text-4xl font-black uppercase tracking-wide sm:text-5xl ${
                 isDark
                   ? 'text-[#fff5e4] drop-shadow-[3px_3px_0_#0a0308]'
                   : 'text-[#1f0b14] drop-shadow-[2px_2px_0_#ffffff]'
@@ -85,42 +92,55 @@ export default function Era2Projects({
           </button>
         </motion.div>
 
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, idx) => (
             <motion.article
               key={project.id}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className={`p2-bevel group flex flex-col justify-between border-2 p-6 transition-all duration-200 hover:-translate-y-1 ${
+              transition={{ duration: 0.45, delay: idx * 0.06 }}
+              className={`p2-bevel group flex flex-col justify-between border-2 p-5 transition-all duration-200 hover:-translate-y-1 ${
                 isDark
-                  ? 'border-[#e6b84c]/55 bg-gradient-to-b from-[#230b1a]/95 to-[#12081c]/95 text-[#fff5e4] shadow-[6px_6px_0_#08030a] hover:border-[#e6b84c]'
-                  : 'border-[#9f1239]/50 bg-[#fffaf0]/96 text-[#1f0b14] shadow-[6px_6px_0_rgba(74,20,39,0.22)] hover:border-[#9f1239]'
+                  ? 'border-[#e6b84c]/55 bg-gradient-to-b from-[#230b1a]/94 to-[#12081c]/94 text-[#fff5e4] shadow-[6px_6px_0_#08030a] hover:border-[#e6b84c]'
+                  : 'border-[#9f1239]/50 bg-[#fffaf0]/95 text-[#1f0b14] shadow-[6px_6px_0_rgba(74,20,39,0.22)] hover:border-[#9f1239]'
               }`}
             >
               <div>
                 <div
-                  className={`flex items-start justify-between gap-3 border-b pb-4 ${
+                  className={`flex items-start justify-between gap-3 border-b pb-3 ${
                     isDark ? 'border-[#e6b84c]/30' : 'border-[#9f1239]/25'
                   }`}
                 >
                   <div>
                     <span
-                      className={`inline-block px-2.5 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.2em] ${
+                      className={`inline-block px-2.5 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.18em] ${
                         isDark
                           ? 'bg-[#c41e3a] text-[#fff5e4]'
                           : 'bg-[#9f1239] text-[#fffaf0]'
                       }`}
                     >
-                      PROJECT 0{idx + 1} // {project.category}
+                      0{idx + 1} // {project.category}
                     </span>
-                    <p
-                      className={`mt-2 font-mono text-xs font-semibold ${
-                        isDark ? 'text-[#e6b84c]' : 'text-[#b45309]'
-                      }`}
-                    >
-                      {project.year}
-                    </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <p
+                        className={`font-mono text-xs font-semibold ${
+                          isDark ? 'text-[#e6b84c]' : 'text-[#b45309]'
+                        }`}
+                      >
+                        {project.year}
+                      </p>
+                      {project.status === 'upcoming' && (
+                        <span
+                          className={`border px-1.5 py-0.5 font-mono text-[0.58rem] font-bold uppercase tracking-wider ${
+                            isDark
+                              ? 'border-[#e6b84c]/60 bg-[#e6b84c]/15 text-[#ffd25a]'
+                              : 'border-[#b45309]/50 bg-[#fef3c7] text-[#92400e]'
+                          }`}
+                        >
+                          IN PROGRESS
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <span
                     className={`font-display text-2xl font-black italic ${
@@ -132,7 +152,7 @@ export default function Era2Projects({
                 </div>
 
                 <h3
-                  className={`mt-5 font-display text-3xl font-black uppercase tracking-wide ${
+                  className={`mt-4 font-display text-2xl font-black uppercase tracking-wide sm:text-3xl ${
                     isDark
                       ? 'text-[#fff5e4] group-hover:text-[#e6b84c]'
                       : 'text-[#1f0b14] group-hover:text-[#9f1239]'
@@ -141,7 +161,7 @@ export default function Era2Projects({
                   {project.title}
                 </h3>
                 <p
-                  className={`mt-3 font-serif text-sm leading-relaxed ${
+                  className={`mt-2 font-serif text-sm leading-relaxed ${
                     isDark ? 'text-[#f0dec0]' : 'text-[#4a2b36]'
                   }`}
                 >
@@ -149,12 +169,12 @@ export default function Era2Projects({
                 </p>
               </div>
 
-              <div className="mt-6">
+              <div className="mt-4">
                 <div className="flex flex-wrap gap-1.5">
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className={`border px-2.5 py-0.5 font-mono text-[0.68rem] uppercase ${
+                      className={`border px-2 py-0.5 font-mono text-[0.64rem] uppercase ${
                         isDark
                           ? 'border-[#e6b84c]/40 bg-[#0d0514]/80 text-[#e6b84c]'
                           : 'border-[#b45309]/40 bg-[#f6ebd4] font-semibold text-[#78350f]'
@@ -165,10 +185,45 @@ export default function Era2Projects({
                   ))}
                 </div>
 
+                {(project.liveUrl || project.repoUrl) && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-wider transition ${
+                          isDark
+                            ? 'border-[#e6b84c]/70 bg-[#e6b84c]/15 text-[#ffd25a] hover:bg-[#e6b84c] hover:text-[#1a0710]'
+                            : 'border-[#9f1239]/60 bg-[#9f1239]/10 text-[#9f1239] hover:bg-[#9f1239] hover:text-white'
+                        }`}
+                      >
+                        <FiExternalLink size={12} />
+                        <span>LIVE APP</span>
+                      </a>
+                    )}
+                    {project.repoUrl && (
+                      <a
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[0.66rem] font-bold uppercase tracking-wider transition ${
+                          isDark
+                            ? 'border-[#e6b84c]/45 bg-[#0d0514]/75 text-[#fff5e4] hover:border-[#e6b84c] hover:text-[#e6b84c]'
+                            : 'border-[#4a1427]/35 bg-white/80 text-[#1f0b14] hover:border-[#4a1427] hover:bg-[#4a1427] hover:text-white'
+                        }`}
+                      >
+                        <FiGithub size={12} />
+                        <span>GITHUB</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+
                 <button
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
-                  className={`p2-bevel mt-5 flex w-full items-center justify-between border px-4 py-2.5 font-display text-base font-extrabold uppercase tracking-wider transition ${
+                  className={`p2-bevel mt-3 flex w-full items-center justify-between border px-4 py-2 font-display text-base font-extrabold uppercase tracking-wider transition ${
                     isDark
                       ? 'border-[#e6b84c] bg-[#c41e3a] text-[#fff5e4] hover:bg-[#e6b84c] hover:text-[#1a0710]'
                       : 'border-[#4a1427] bg-[#9f1239] text-[#fffaf0] hover:bg-[#b45309] hover:text-white'
@@ -268,13 +323,26 @@ export default function Era2Projects({
                 >
                   {selectedProject.title}
                 </h3>
-                <p
-                  className={`mt-1 font-mono text-xs font-semibold ${
-                    isDark ? 'text-[#e6b84c]' : 'text-[#b45309]'
-                  }`}
-                >
-                  {selectedProject.category} · {selectedProject.year}
-                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <p
+                    className={`font-mono text-xs font-semibold ${
+                      isDark ? 'text-[#e6b84c]' : 'text-[#b45309]'
+                    }`}
+                  >
+                    {selectedProject.category} · {selectedProject.year}
+                  </p>
+                  {selectedProject.status === 'upcoming' && (
+                    <span
+                      className={`border px-1.5 py-0.5 font-mono text-[0.6rem] font-bold uppercase tracking-wider ${
+                        isDark
+                          ? 'border-[#e6b84c]/60 bg-[#e6b84c]/15 text-[#ffd25a]'
+                          : 'border-[#b45309]/50 bg-[#fef3c7] text-[#92400e]'
+                      }`}
+                    >
+                      IN PROGRESS
+                    </span>
+                  )}
+                </div>
               </div>
 
               <p
@@ -305,7 +373,7 @@ export default function Era2Projects({
               </ul>
 
               <div
-                className={`mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4 ${
+                className={`mt-6 flex flex-col gap-4 border-t pt-4 ${
                   isDark ? 'border-[#e6b84c]/30' : 'border-[#9f1239]/20'
                 }`}
               >
@@ -323,20 +391,54 @@ export default function Era2Projects({
                     </span>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedIndex(null);
-                    onWalkToEra?.('p5');
-                  }}
-                  className={`p2-bevel px-5 py-2 font-display text-base font-black uppercase tracking-wider ${
-                    isDark
-                      ? 'bg-[#e6b84c] text-[#1a0815]'
-                      : 'bg-[#9f1239] text-[#fffaf0]'
-                  }`}
-                >
-                  DISCUSS WORK →
-                </button>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProject.liveUrl && (
+                      <a
+                        href={selectedProject.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`p2-bevel inline-flex items-center gap-1.5 border px-4 py-2 font-display text-sm font-black uppercase tracking-wider transition ${
+                          isDark
+                            ? 'border-[#e6b84c] bg-[#e6b84c] text-[#1a0815] hover:bg-[#ffd25a]'
+                            : 'border-[#4a1427] bg-[#9f1239] text-[#fffaf0] hover:bg-[#b45309]'
+                        }`}
+                      >
+                        <FiExternalLink size={14} />
+                        <span>LAUNCH LIVE ↗</span>
+                      </a>
+                    )}
+                    {selectedProject.repoUrl && (
+                      <a
+                        href={selectedProject.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`p2-bevel inline-flex items-center gap-1.5 border px-4 py-2 font-display text-sm font-black uppercase tracking-wider transition ${
+                          isDark
+                            ? 'border-[#e6b84c]/60 bg-[#0d0514] text-[#fff5e4] hover:border-[#e6b84c] hover:text-[#e6b84c]'
+                            : 'border-[#4a1427]/50 bg-white text-[#1f0b14] hover:bg-[#4a1427] hover:text-white'
+                        }`}
+                      >
+                        <FiGithub size={14} />
+                        <span>GITHUB ↗</span>
+                      </a>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedIndex(null);
+                      onWalkToEra?.('p5');
+                    }}
+                    className={`font-mono text-xs font-bold uppercase tracking-wider underline-offset-4 hover:underline ${
+                      isDark ? 'text-[#e6b84c]' : 'text-[#9f1239]'
+                    }`}
+                  >
+                    DISCUSS WORK →
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

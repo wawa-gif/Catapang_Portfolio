@@ -142,12 +142,22 @@ export interface ExperienceItem {
   bullets: string[];
 }
 
+export interface EducationItem {
+  degree: string;
+  institution: string;
+  location: string;
+  period: string;
+  honors?: string[];
+}
+
 export const portfolioIdentity = {
   monogram: 'N.C.',
   firstName: 'NATHAN',
   lastName: 'CATAPANG',
   fullName: 'Nathan Catapang',
-  roleBadge: 'Full-Stack Creative Developer / Philippines',
+  roleBadge: 'Computer Science Student & Developer / Quezon City, PH',
+  portfolioUrl: 'https://wawa-gif.github.io/Catapang_Portfolio/',
+  resumeUrl: '/Catapang_Portfolio/Nathan_James_Catapang_Resume.pdf',
   headline: 'Engineering high-impact web apps, real-time utilities, and immersive digital systems.',
   intro:
     'I build polished web applications, productivity utilities, and interactive systems with clean architecture and modern full-stack technologies.',
@@ -156,18 +166,54 @@ export const portfolioIdentity = {
     'Current focus: Full-Stack Engineering & Distributed Systems',
   ],
   dossierFocus: 'TypeScript, React, Next.js, Node.js, real-time tooling, and robust systems architecture.',
-  location: 'Remote / Philippines',
-  experienceSummary: 'TypeScript, React, Next.js, Node.js, Tailwind CSS, Python, C, SQL',
+  location: 'Quezon City, Philippines',
+  experienceSummary: 'C, R, SQL, HTML5, CSS3, JavaScript, TypeScript, React, Next.js',
   coreArsenal: ['TypeScript', 'React', 'Next.js', 'Node.js', 'Tailwind CSS', 'Python', 'SQL'],
-  aboutHeading: 'An archive of crafted digital sensations & high-impact tools.',
+  technicalSkills: [
+    'C',
+    'R',
+    'SQL',
+    'HTML5',
+    'CSS3',
+    'JavaScript',
+    'TypeScript',
+    'React',
+    'Next.js',
+    'Tailwind CSS',
+  ],
+  professionalSkills: [
+    'Problem Solving',
+    'Analytical Thinking',
+    'Critical Thinking',
+    'Team Collaboration',
+    'Communication',
+    'Time Management',
+  ],
+  aboutHeading: 'Computer Science Student & Software Builder.',
   aboutParagraphs: [
-    'I approach each application as an engineered ecosystem combining robust backend logic, responsive state management, and refined user experience.',
-    'From real-time synchronization and productivity utilities to immersive interfaces, I build solutions that scale with precision and style.',
+    "I'm Nathan James Catapang, a Computer Science student studying Computer System Engineering at De La Salle University in Manila and based in Quezon City. I'm passionate about software engineering, interactive web apps, algorithms, and user-focused interfaces.",
+    'Through academic coursework, OJT experience, and personal projects, I focus on problem-solving, debugging, and clean software design — turning ideas into reliable, engaging tools built with TypeScript, React, C, R, and SQL.',
   ],
   contactHeading: "Let's build something lasting.",
   email: 'nathanjamescatapang022@gmail.com',
   linkedinUrl: 'https://www.linkedin.com/in/nathan-james-catapang-b9027b306/',
 };
+
+export const education: EducationItem[] = [
+  {
+    degree: "Computer System Engineering (Bachelor's)",
+    institution: 'De La Salle University',
+    location: 'Manila, Philippines',
+    period: '2024 – Present',
+  },
+  {
+    degree: 'High School Diploma',
+    institution: 'Diliman Preparatory School',
+    location: 'Quezon City, Philippines',
+    period: '2018 – 2024',
+    honors: ['High Honours Awardee (2019 – 2023)', 'Honors Awardee (2018 – 2019)'],
+  },
+];
 
 export const projects: ProjectItem[] = [
   {
